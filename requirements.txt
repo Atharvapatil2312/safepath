@@ -4,3 +4,4 @@ bcrypt
 python-dotenv
 Werkzeug
 pywebpush
+dnspython
