@@ -72,7 +72,7 @@ app.secret_key = (
 
 MONGO_URI = os.getenv(
     "MONGO_URI",
-    "mongodb://127.0.0.1:27017/"
+    "mongodb+srv://23atharvapatil_db_user:eB0uFPLaZkBBPkh9@cluster0.pqe5jjq.mongodb.net/"
 )
 MONGO_DB_NAME = os.getenv(
     "MONGO_DB_NAME",
