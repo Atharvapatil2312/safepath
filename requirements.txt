@@ -3,3 +3,4 @@ PyMongo>=4.10,<5
 bcrypt
 python-dotenv
 Werkzeug
+pywebpush
