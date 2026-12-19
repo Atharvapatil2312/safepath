@@ -1,0 +1,4234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Safe Route | SafePath</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='route.css') }}">
+</head>
+
+<body>
+
+    <!-- =========================
+         NAVIGATION
+    ========================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            <span class="logo-icon">🛡</span>
+            SafePath
+        </div>
+
+        <nav>
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="{{ url_for('safety_map') }}">
+                Safety Map
+            </a>
+
+            <a href="{{ url_for('report') }}">
+                Report Incident
+            </a>
+
+            <a href="{{ url_for('safe_route') }}" class="active">
+                Safe Route
+            </a>
+
+            <a href="{{ url_for('safety_notice') }}">
+                Safety Notices
+            </a>
+        </nav>
+
+        <div class="nav-buttons">
+
+            <span class="welcome-user">
+                Welcome, {{ name }}
+            </span>
+
+            <a href="{{ url_for('logout') }}"
+               class="logout-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================
+         ROUTE HEADER
+    ========================== -->
+
+    <section class="route-header">
+
+        <div class="section-label">
+            SAFER JOURNEY PLANNING
+        </div>
+
+        <h1>Find a Safe Route</h1>
+
+        <p>
+            Compare the shortest route with a lower-hazard route
+            and choose the route that suits your journey.
+        </p>
+
+    </section>
+
+
+    <!-- =========================
+         MAIN ROUTE PAGE
+    ========================== -->
+
+    <main class="route-page">
+
+        <!-- =========================
+             ROUTE PANEL
+        ========================== -->
+
+        <section class="route-panel">
+
+            <h2>Plan Your Route</h2>
+
+            <p class="route-description">
+                Enter your starting point and destination.
+                SafePath will compare available routes using
+                reported safety hazards.
+            </p>
+
+
+            <!-- START LOCATION -->
+
+            <div class="location-box">
+
+                <label for="start-location">
+                    Starting Location
+                </label>
+
+                <div class="location-input-row">
+
+                    <input
+                        type="text"
+                        id="start-location"
+                        placeholder="Enter starting place"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        class="location-btn"
+                        id="current-location-btn">
+                        Current Location
+                    </button>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="select-map-btn"
+                    id="select-start-btn">
+                    Select Starting Point on Map
+                </button>
+
+            </div>
+
+
+            <!-- DESTINATION -->
+
+            <div class="location-box">
+
+                <label for="destination-location">
+                    Destination
+                </label>
+
+                <div class="location-input-row">
+
+                    <input
+                        type="text"
+                        id="destination-location"
+                        placeholder="Enter destination"
+                        autocomplete="off"
+                    >
+
+                </div>
+
+                <button
+                    type="button"
+                    class="select-map-btn"
+                    id="select-destination-btn">
+                    Select Destination on Map
+                </button>
+
+            </div>
+
+
+            <!-- FIND ROUTE -->
+
+            <button
+                type="button"
+                class="find-route-btn"
+                id="find-route-btn">
+
+                Compare Routes
+
+            </button>
+
+
+            <!-- MESSAGE -->
+
+            <div
+                class="route-message"
+                id="route-message">
+
+                Enter your locations and compare available routes.
+
+            </div>
+
+
+            <!-- =========================
+                 ROUTE OPTIONS
+            ========================== -->
+
+            <div
+                class="route-options"
+                id="route-options"
+                style="display: none;">
+
+                <h3>Available Routes</h3>
+
+                <p class="route-options-description">
+                    Compare the routes below and select the one
+                    you want to follow.
+                </p>
+
+
+                <!-- SHORTEST ROUTE CARD -->
+
+                <div
+                    class="route-card shortest-route-card"
+                    id="shortest-route-card">
+
+                    <div class="route-card-header">
+
+                        <div>
+
+                            <span class="route-type-label shortest-label">
+                                SHORTEST ROUTE
+                            </span>
+
+                            <h4>
+                                Normal / Shortest Route
+                            </h4>
+
+                        </div>
+
+                        <span
+                            class="route-number"
+                            id="shortest-route-number">
+                            Route 1
+                        </span>
+
+                    </div>
+
+
+                    <div class="route-stats">
+
+                        <div class="route-stat">
+
+                            <span class="stat-label">
+                                Distance
+                            </span>
+
+                            <strong id="shortest-distance">
+                                —
+                            </strong>
+
+                        </div>
+
+                        <div class="route-stat">
+
+                            <span class="stat-label">
+                                Estimated Time
+                            </span>
+
+                            <strong id="shortest-time">
+                                —
+                            </strong>
+
+                        </div>
+
+                        <div class="route-stat hazard-stat">
+
+                            <span class="stat-label">
+                                Hazards
+                            </span>
+
+                            <strong id="shortest-hazard-count">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="route-hazard-summary"
+                        id="shortest-hazard-summary">
+                    </div>
+
+
+                    <div
+                        class="route-hazard-list"
+                        id="shortest-hazard-list">
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="select-route-btn shortest-select-btn"
+                        id="select-shortest-btn">
+
+                        Select Shortest Route
+
+                    </button>
+
+                </div>
+
+
+                <!-- ALTERNATIVE ROUTE CARD -->
+
+                <div
+                    class="route-card safer-route-card"
+                    id="safer-route-card">
+
+                    <div class="route-card-header">
+
+                        <div>
+
+                            <span
+                                class="route-type-label safer-label"
+                                id="safer-route-label">
+
+                                ALTERNATIVE ROUTE
+
+                            </span>
+
+                            <h4 id="safer-route-title">
+
+                                Longer / Alternative Route
+
+                            </h4>
+
+                        </div>
+
+                        <span
+                            class="route-number"
+                            id="safer-route-number">
+
+                            Route 2
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="route-stats">
+
+                        <div class="route-stat">
+
+                            <span class="stat-label">
+                                Distance
+                            </span>
+
+                            <strong id="safer-distance">
+                                —
+                            </strong>
+
+                        </div>
+
+                        <div class="route-stat">
+
+                            <span class="stat-label">
+                                Estimated Time
+                            </span>
+
+                            <strong id="safer-time">
+                                —
+                            </strong>
+
+                        </div>
+
+                        <div class="route-stat hazard-stat">
+
+                            <span class="stat-label">
+                                Hazards
+                            </span>
+
+                            <strong id="safer-hazard-count">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="route-comparison-message"
+                        id="safer-comparison-message">
+                    </div>
+
+
+                    <div
+                        class="route-hazard-summary"
+                        id="safer-hazard-summary">
+                    </div>
+
+
+                    <div
+                        class="route-hazard-list"
+                        id="safer-hazard-list">
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="select-route-btn safer-select-btn"
+                        id="select-safer-btn">
+
+                        Select Alternative Route
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             MAP
+        ========================== -->
+
+        <section class="route-map-container">
+
+            <div id="route-map"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+        <div class="footer-content">
+
+            <div>
+
+                <div class="footer-logo">
+                    SafePath
+                </div>
+
+                <p>
+                    Making Every Journey Safer
+                </p>
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <a href="{{ url_for('home') }}">
+                    Home
+                </a>
+
+                <a href="{{ url_for('safety_map') }}">
+                    Safety Map
+                </a>
+
+                <a href="{{ url_for('report') }}">
+                    Report Incident
+                </a>
+
+                <a href="{{ url_for('safe_route') }}">
+                    Safe Route
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="copyright">
+
+            © 2026 SafePath. All rights reserved.
+
+        </div>
+
+    </footer>
+
+
+    <!-- =========================
+         LEAFLET
+    ========================== -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+    <!-- =========================
+         ROUTE JAVASCRIPT
+    ========================== -->
+
+    <script>
+
+        // ==========================================
+        // MAP
+        // ==========================================
+
+        const routeMap = L.map("route-map").setView(
+            [19.2094, 73.0939],
+            13
+        );
+
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution:
+                    '&copy; OpenStreetMap contributors'
+            }
+        ).addTo(routeMap);
+
+
+        // ==========================================
+        // VARIABLES
+        // ==========================================
+
+        let startMarker = null;
+        let destinationMarker = null;
+
+        let shortestRouteLine = null;
+        let saferRouteLine = null;
+
+        let selectingLocation = null;
+
+        let startCoordinates = null;
+        let destinationCoordinates = null;
+
+        let hazardLayer =
+            L.layerGroup().addTo(routeMap);
+
+        let routeData = [];
+
+        let selectedRouteIndex = null;
+
+
+        // ==========================================
+        // DOM ELEMENTS
+        // ==========================================
+
+        const startInput =
+            document.getElementById(
+                "start-location"
+            );
+
+        const destinationInput =
+            document.getElementById(
+                "destination-location"
+            );
+
+        const messageBox =
+            document.getElementById(
+                "route-message"
+            );
+
+        const routeOptions =
+            document.getElementById(
+                "route-options"
+            );
+
+
+        // ==========================================
+        // MESSAGE
+        // ==========================================
+
+        function showMessage(message) {
+
+            messageBox.textContent = message;
+
+        }
+
+
+        // ==========================================
+        // FORMAT DISTANCE
+        // ==========================================
+
+        function formatDistance(meters) {
+
+            if (meters < 1000) {
+
+                return Math.round(meters) + " m";
+
+            }
+
+            return (
+                meters / 1000
+            ).toFixed(2) + " km";
+
+        }
+
+
+        // ==========================================
+        // FORMAT TIME
+        // ==========================================
+
+        function formatTime(seconds) {
+
+            const minutes =
+                Math.round(seconds / 60);
+
+
+            if (minutes < 60) {
+
+                return minutes + " min";
+
+            }
+
+
+            const hours =
+                Math.floor(
+                    minutes / 60
+                );
+
+
+            const remainingMinutes =
+                minutes % 60;
+
+
+            if (remainingMinutes === 0) {
+
+                return hours + " hr";
+
+            }
+
+
+            return (
+                hours +
+                " hr " +
+                remainingMinutes +
+                " min"
+            );
+
+        }
+
+
+        // ==========================================
+        // ESCAPE HTML
+        // ==========================================
+
+        function escapeHtml(value) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
+                return "";
+
+            }
+
+
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+
+        }
+
+
+        // ==========================================
+        // HAVERSINE DISTANCE
+        // ==========================================
+
+        function haversineDistance(
+            lat1,
+            lon1,
+            lat2,
+            lon2
+        ) {
+
+            const earthRadius = 6371000;
+
+
+            const lat1Rad =
+                lat1 * Math.PI / 180;
+
+
+            const lat2Rad =
+                lat2 * Math.PI / 180;
+
+
+            const deltaLat =
+                (lat2 - lat1) *
+                Math.PI / 180;
+
+
+            const deltaLon =
+                (lon2 - lon1) *
+                Math.PI / 180;
+
+
+            const a =
+                Math.sin(deltaLat / 2) *
+                Math.sin(deltaLat / 2) +
+
+                Math.cos(lat1Rad) *
+                Math.cos(lat2Rad) *
+
+                Math.sin(deltaLon / 2) *
+                Math.sin(deltaLon / 2);
+
+
+            const c =
+                2 *
+                Math.atan2(
+                    Math.sqrt(a),
+                    Math.sqrt(1 - a)
+                );
+
+
+            return earthRadius * c;
+
+        }
+
+
+        // ==========================================
+        // POINT TO SEGMENT DISTANCE
+        // ==========================================
+
+        function pointToSegmentDistance(
+            pointLat,
+            pointLng,
+            lat1,
+            lng1,
+            lat2,
+            lng2
+        ) {
+
+            const earthRadius = 6371000;
+
+
+            const referenceLat =
+                pointLat * Math.PI / 180;
+
+
+            const scaleX =
+                earthRadius *
+                Math.cos(referenceLat) *
+                Math.PI / 180;
+
+
+            const scaleY =
+                earthRadius *
+                Math.PI / 180;
+
+
+            const px =
+                pointLng * scaleX;
+
+
+            const py =
+                pointLat * scaleY;
+
+
+            const x1 =
+                lng1 * scaleX;
+
+
+            const y1 =
+                lat1 * scaleY;
+
+
+            const x2 =
+                lng2 * scaleX;
+
+
+            const y2 =
+                lat2 * scaleY;
+
+
+            const dx =
+                x2 - x1;
+
+
+            const dy =
+                y2 - y1;
+
+
+            if (
+                dx === 0 &&
+                dy === 0
+            ) {
+
+                return Math.sqrt(
+                    Math.pow(px - x1, 2) +
+                    Math.pow(py - y1, 2)
+                );
+
+            }
+
+
+            const t =
+                Math.max(
+                    0,
+                    Math.min(
+                        1,
+                        (
+                            (px - x1) * dx +
+                            (py - y1) * dy
+                        ) /
+                        (
+                            dx * dx +
+                            dy * dy
+                        )
+                    )
+                );
+
+
+            const closestX =
+                x1 + t * dx;
+
+
+            const closestY =
+                y1 + t * dy;
+
+
+            return Math.sqrt(
+                Math.pow(
+                    px - closestX,
+                    2
+                ) +
+                Math.pow(
+                    py - closestY,
+                    2
+                )
+            );
+
+        }
+
+
+        // ==========================================
+        // POINT TO ROUTE DISTANCE
+        // ==========================================
+
+        function distanceToRoute(
+            hazardLat,
+            hazardLng,
+            coordinates
+        ) {
+
+            let minimumDistance =
+                Infinity;
+
+
+            if (
+                !coordinates ||
+                coordinates.length === 0
+            ) {
+
+                return minimumDistance;
+
+            }
+
+
+            for (
+                let i = 0;
+                i < coordinates.length;
+                i++
+            ) {
+
+                const point =
+                    coordinates[i];
+
+
+                const routeLng =
+                    point[0];
+
+
+                const routeLat =
+                    point[1];
+
+
+                const distance =
+                    haversineDistance(
+                        hazardLat,
+                        hazardLng,
+                        routeLat,
+                        routeLng
+                    );
+
+
+                if (
+                    distance <
+                    minimumDistance
+                ) {
+
+                    minimumDistance =
+                        distance;
+
+                }
+
+
+                if (
+                    i <
+                    coordinates.length - 1
+                ) {
+
+                    const nextPoint =
+                        coordinates[i + 1];
+
+
+                    const segmentDistance =
+                        pointToSegmentDistance(
+                            hazardLat,
+                            hazardLng,
+                            routeLat,
+                            routeLng,
+                            nextPoint[1],
+                            nextPoint[0]
+                        );
+
+
+                    if (
+                        segmentDistance <
+                        minimumDistance
+                    ) {
+
+                        minimumDistance =
+                            segmentDistance;
+
+                    }
+
+                }
+
+            }
+
+
+            return minimumDistance;
+
+        }
+
+
+        // ==========================================
+        // HAZARD THRESHOLD
+        // ==========================================
+
+        const HAZARD_DISTANCE_METERS = 100;
+
+
+        // ==========================================
+        // LOAD HAZARDS
+        // ==========================================
+
+        async function loadHazards() {
+
+            hazardLayer.clearLayers();
+
+
+            const hazards = [];
+
+
+            // --------------------------------------
+            // USER APPROVED REPORTS
+            // --------------------------------------
+
+            try {
+
+                const reportResponse =
+                    await fetch(
+                        "/api/user-reports"
+                    );
+
+
+                if (reportResponse.ok) {
+
+                    const reportData =
+                        await reportResponse.json();
+
+
+                    const reports =
+                        reportData.reports || [];
+
+
+                    reports.forEach(
+                        function(report) {
+
+                            if (
+                                report.latitude !== null &&
+                                report.longitude !== null
+                            ) {
+
+                                hazards.push({
+
+                                    category:
+                                        report.category ||
+                                        "Reported Hazard",
+
+                                    location:
+                                        report.location ||
+                                        "Unknown location",
+
+                                    description:
+                                        report.description ||
+                                        "",
+
+                                    latitude:
+                                        Number(
+                                            report.latitude
+                                        ),
+
+                                    longitude:
+                                        Number(
+                                            report.longitude
+                                        ),
+
+                                    type:
+                                        "User Report"
+
+                                });
+
+                            }
+
+                        }
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Unable to load user reports:",
+                    error
+                );
+
+            }
+
+
+            // --------------------------------------
+            // ADMIN INCIDENTS
+            // --------------------------------------
+
+            try {
+
+                const incidentResponse =
+                    await fetch(
+                        "/api/user-incidents"
+                    );
+
+
+                if (incidentResponse.ok) {
+
+                    const incidentData =
+                        await incidentResponse.json();
+
+
+                    const incidents =
+                        incidentData.incidents || [];
+
+
+                    incidents.forEach(
+                        function(incident) {
+
+                            if (
+                                incident.latitude !== null &&
+                                incident.longitude !== null
+                            ) {
+
+                                hazards.push({
+
+                                    category:
+                                        incident.category ||
+                                        "Safety Incident",
+
+                                    location:
+                                        incident.location ||
+                                        "Unknown location",
+
+                                    description:
+                                        incident.description ||
+                                        "",
+
+                                    latitude:
+                                        Number(
+                                            incident.latitude
+                                        ),
+
+                                    longitude:
+                                        Number(
+                                            incident.longitude
+                                        ),
+
+                                    type:
+                                        "Admin Incident"
+
+                                });
+
+                            }
+
+                        }
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Unable to load admin incidents:",
+                    error
+                );
+
+            }
+
+
+            // --------------------------------------
+            // REMOVE INVALID HAZARDS
+            // --------------------------------------
+
+            const validHazards =
+                hazards.filter(
+                    function(hazard) {
+
+                        return (
+                            Number.isFinite(
+                                hazard.latitude
+                            ) &&
+                            Number.isFinite(
+                                hazard.longitude
+                            )
+                        );
+
+                    }
+                );
+
+
+            // --------------------------------------
+            // SHOW HAZARDS
+            // --------------------------------------
+
+            validHazards.forEach(
+                function(hazard) {
+
+                    const marker =
+                        L.circleMarker(
+                            [
+                                hazard.latitude,
+                                hazard.longitude
+                            ],
+                            {
+                                radius: 7,
+                                weight: 2,
+
+                                color:
+                                    hazard.type ===
+                                    "Admin Incident"
+                                        ? "#c0392b"
+                                        : "#e67e22",
+
+                                fillColor:
+                                    hazard.type ===
+                                    "Admin Incident"
+                                        ? "#e74c3c"
+                                        : "#f39c12",
+
+                                fillOpacity: 0.85
+                            }
+                        );
+
+
+                    marker.bindPopup(`
+
+                        <div class="hazard-popup">
+
+                            <strong>
+                                ${escapeHtml(
+                                    hazard.category
+                                )}
+                            </strong>
+
+                            <br>
+
+                            <span>
+                                ${escapeHtml(
+                                    hazard.location
+                                )}
+                            </span>
+
+                            <br><br>
+
+                            <span>
+                                ${escapeHtml(
+                                    hazard.description
+                                )}
+                            </span>
+
+                        </div>
+
+                    `);
+
+
+                    marker.addTo(
+                        hazardLayer
+                    );
+
+                }
+            );
+
+
+            return validHazards;
+
+        }
+
+
+        // ==========================================
+        // SET START LOCATION
+        // ==========================================
+
+        function setStartLocation(
+            latitude,
+            longitude,
+            locationName
+        ) {
+
+            startCoordinates = {
+                lat: latitude,
+                lng: longitude
+            };
+
+
+            startInput.value =
+                locationName;
+
+
+            if (startMarker) {
+
+                routeMap.removeLayer(
+                    startMarker
+                );
+
+            }
+
+
+            startMarker =
+                L.marker(
+                    [
+                        latitude,
+                        longitude
+                    ]
+                ).addTo(routeMap);
+
+
+            startMarker.bindPopup(
+                "<strong>Starting Location</strong><br>" +
+                escapeHtml(
+                    locationName
+                )
+            );
+
+
+            startMarker.openPopup();
+
+        }
+
+
+        // ==========================================
+        // SET DESTINATION
+        // ==========================================
+
+        function setDestinationLocation(
+            latitude,
+            longitude,
+            locationName
+        ) {
+
+            destinationCoordinates = {
+                lat: latitude,
+                lng: longitude
+            };
+
+
+            destinationInput.value =
+                locationName;
+
+
+            if (destinationMarker) {
+
+                routeMap.removeLayer(
+                    destinationMarker
+                );
+
+            }
+
+
+            destinationMarker =
+                L.marker(
+                    [
+                        latitude,
+                        longitude
+                    ]
+                ).addTo(routeMap);
+
+
+            destinationMarker.bindPopup(
+                "<strong>Destination</strong><br>" +
+                escapeHtml(
+                    locationName
+                )
+            );
+
+
+            destinationMarker.openPopup();
+
+        }
+
+
+        // ==========================================
+        // FORWARD GEOCODING
+        // ==========================================
+
+        async function geocodeLocation(
+            locationName
+        ) {
+
+            const url =
+                "https://nominatim.openstreetmap.org/search?" +
+                "format=json" +
+                "&limit=1" +
+                "&q=" +
+                encodeURIComponent(
+                    locationName
+                );
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Unable to search location."
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.length) {
+
+                throw new Error(
+                    "Location not found: " +
+                    locationName
+                );
+
+            }
+
+
+            return {
+
+                lat:
+                    Number(
+                        data[0].lat
+                    ),
+
+                lng:
+                    Number(
+                        data[0].lon
+                    ),
+
+                displayName:
+                    data[0].display_name
+
+            };
+
+        }
+
+
+        // ==========================================
+        // REVERSE GEOCODING
+        // ==========================================
+
+        async function reverseGeocode(
+            latitude,
+            longitude
+        ) {
+
+            const url =
+                "https://nominatim.openstreetmap.org/reverse?" +
+                "format=json" +
+                "&lat=" +
+                encodeURIComponent(
+                    latitude
+                ) +
+                "&lon=" +
+                encodeURIComponent(
+                    longitude
+                );
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Unable to identify location."
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            return (
+                data.display_name ||
+                (
+                    latitude.toFixed(5) +
+                    ", " +
+                    longitude.toFixed(5)
+                )
+            );
+
+        }
+
+
+        // ==========================================
+        // CURRENT LOCATION
+        // ==========================================
+
+        document
+            .getElementById(
+                "current-location-btn"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    if (
+                        !navigator.geolocation
+                    ) {
+
+                        showMessage(
+                            "Geolocation is not supported by your browser."
+                        );
+
+                        return;
+
+                    }
+
+
+                    showMessage(
+                        "Getting your current location..."
+                    );
+
+
+                    navigator.geolocation.getCurrentPosition(
+
+                        async function(position) {
+
+                            try {
+
+                                const latitude =
+                                    position.coords.latitude;
+
+
+                                const longitude =
+                                    position.coords.longitude;
+
+
+                                showMessage(
+                                    "Identifying your current location..."
+                                );
+
+
+                                const locationName =
+                                    await reverseGeocode(
+                                        latitude,
+                                        longitude
+                                    );
+
+
+                                setStartLocation(
+                                    latitude,
+                                    longitude,
+                                    locationName
+                                );
+
+
+                                routeMap.setView(
+                                    [
+                                        latitude,
+                                        longitude
+                                    ],
+                                    15
+                                );
+
+
+                                showMessage(
+                                    "Current location selected as the starting point."
+                                );
+
+                            } catch (error) {
+
+                                console.error(
+                                    error
+                                );
+
+
+                                showMessage(
+                                    "Unable to identify your current location."
+                                );
+
+                            }
+
+                        },
+
+                        function(error) {
+
+                            console.error(
+                                error
+                            );
+
+
+                            showMessage(
+                                "Unable to access your current location. Please allow location access or select a point on the map."
+                            );
+
+                        }
+
+                    );
+
+                }
+            );
+
+
+        // ==========================================
+        // SELECT START ON MAP
+        // ==========================================
+
+        document
+            .getElementById(
+                "select-start-btn"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    selectingLocation =
+                        "start";
+
+
+                    showMessage(
+                        "Click anywhere on the map to select the starting point."
+                    );
+
+                }
+            );
+
+
+        // ==========================================
+        // SELECT DESTINATION ON MAP
+        // ==========================================
+
+        document
+            .getElementById(
+                "select-destination-btn"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    selectingLocation =
+                        "destination";
+
+
+                    showMessage(
+                        "Click anywhere on the map to select the destination."
+                    );
+
+                }
+            );
+
+
+        // ==========================================
+        // MAP CLICK
+        // ==========================================
+
+        routeMap.on(
+            "click",
+            async function(event) {
+
+                if (!selectingLocation) {
+
+                    return;
+
+                }
+
+
+                const latitude =
+                    event.latlng.lat;
+
+
+                const longitude =
+                    event.latlng.lng;
+
+
+                showMessage(
+                    "Identifying selected location..."
+                );
+
+
+                try {
+
+                    const locationName =
+                        await reverseGeocode(
+                            latitude,
+                            longitude
+                        );
+
+
+                    if (
+                        selectingLocation ===
+                        "start"
+                    ) {
+
+                        setStartLocation(
+                            latitude,
+                            longitude,
+                            locationName
+                        );
+
+
+                        showMessage(
+                            "Starting point selected."
+                        );
+
+                    } else {
+
+                        setDestinationLocation(
+                            latitude,
+                            longitude,
+                            locationName
+                        );
+
+
+                        showMessage(
+                            "Destination selected."
+                        );
+
+                    }
+
+                } catch (error) {
+
+                    console.error(
+                        error
+                    );
+
+
+                    if (
+                        selectingLocation ===
+                        "start"
+                    ) {
+
+                        setStartLocation(
+                            latitude,
+                            longitude,
+                            "Selected map location"
+                        );
+
+                    } else {
+
+                        setDestinationLocation(
+                            latitude,
+                            longitude,
+                            "Selected map location"
+                        );
+
+                    }
+
+
+                    showMessage(
+                        "Location selected on the map."
+                    );
+
+                }
+
+
+                selectingLocation =
+                    null;
+
+            }
+        );
+
+
+        // ==========================================
+        // HAZARDS NEAR ROUTE
+        // ==========================================
+
+        function getRouteHazards(
+            routeCoordinates,
+            hazards
+        ) {
+
+            const nearbyHazards = [];
+
+
+            hazards.forEach(
+                function(hazard) {
+
+                    const distance =
+                        distanceToRoute(
+                            hazard.latitude,
+                            hazard.longitude,
+                            routeCoordinates
+                        );
+
+
+                    if (
+                        distance <=
+                        HAZARD_DISTANCE_METERS
+                    ) {
+
+                        nearbyHazards.push({
+
+                            ...hazard,
+
+                            distanceFromRoute:
+                                distance
+
+                        });
+
+                    }
+
+                }
+            );
+
+
+            return nearbyHazards;
+
+        }
+
+
+        // ==========================================
+        // REMOVE DUPLICATE HAZARDS
+        // ==========================================
+
+        function removeDuplicateHazards(
+            hazards
+        ) {
+
+            const uniqueHazards = [];
+
+            const seen =
+                new Set();
+
+
+            hazards.forEach(
+                function(hazard) {
+
+                    const key =
+                        [
+                            hazard.latitude.toFixed(5),
+                            hazard.longitude.toFixed(5),
+                            hazard.category
+                        ].join("|");
+
+
+                    if (
+                        !seen.has(key)
+                    ) {
+
+                        seen.add(key);
+
+                        uniqueHazards.push(
+                            hazard
+                        );
+
+                    }
+
+                }
+            );
+
+
+            return uniqueHazards;
+
+        }
+
+
+        // ==========================================
+        // ROUTE GEOMETRY DIFFERENCE
+        // ==========================================
+
+        function routesAreDifferent(
+            routeA,
+            routeB
+        ) {
+
+            if (
+                !routeA ||
+                !routeB ||
+                !routeA.geometry ||
+                !routeB.geometry
+            ) {
+
+                return false;
+
+            }
+
+
+            const distanceDifference =
+                Math.abs(
+                    routeA.distance -
+                    routeB.distance
+                );
+
+
+            /*
+             * A very small distance difference does
+             * not automatically mean the routes are
+             * different.
+             */
+
+            if (
+                distanceDifference >= 80
+            ) {
+
+                return true;
+
+            }
+
+
+            const coordinatesA =
+                routeA.geometry.coordinates || [];
+
+
+            const coordinatesB =
+                routeB.geometry.coordinates || [];
+
+
+            if (
+                !coordinatesA.length ||
+                !coordinatesB.length
+            ) {
+
+                return false;
+
+            }
+
+
+            let differentPoints = 0;
+
+
+            const sampleCount =
+                Math.min(
+                    12,
+                    coordinatesA.length
+                );
+
+
+            for (
+                let i = 0;
+                i < sampleCount;
+                i++
+            ) {
+
+                const index =
+                    Math.floor(
+                        (
+                            i /
+                            Math.max(
+                                1,
+                                sampleCount - 1
+                            )
+                        ) *
+                        (
+                            coordinatesA.length - 1
+                        )
+                    );
+
+
+                const pointA =
+                    coordinatesA[index];
+
+
+                let closest =
+                    Infinity;
+
+
+                for (
+                    let j = 0;
+                    j < coordinatesB.length;
+                    j++
+                ) {
+
+                    const pointB =
+                        coordinatesB[j];
+
+
+                    const distance =
+                        haversineDistance(
+                            pointA[1],
+                            pointA[0],
+                            pointB[1],
+                            pointB[0]
+                        );
+
+
+                    if (
+                        distance <
+                        closest
+                    ) {
+
+                        closest =
+                            distance;
+
+                    }
+
+                }
+
+
+                if (
+                    closest > 100
+                ) {
+
+                    differentPoints++;
+
+                }
+
+            }
+
+
+            return (
+                differentPoints >= 2
+            );
+
+        }
+
+
+        // ==========================================
+        // DESTINATION POINT FROM BEARING
+        // ==========================================
+
+        function destinationPoint(
+            latitude,
+            longitude,
+            distanceMeters,
+            bearingDegrees
+        ) {
+
+            const earthRadius =
+                6371000;
+
+
+            const bearing =
+                bearingDegrees *
+                Math.PI /
+                180;
+
+
+            const lat1 =
+                latitude *
+                Math.PI /
+                180;
+
+
+            const lon1 =
+                longitude *
+                Math.PI /
+                180;
+
+
+            const angularDistance =
+                distanceMeters /
+                earthRadius;
+
+
+            const lat2 =
+                Math.asin(
+                    Math.sin(lat1) *
+                    Math.cos(angularDistance) +
+
+                    Math.cos(lat1) *
+                    Math.sin(angularDistance) *
+                    Math.cos(bearing)
+                );
+
+
+            const lon2 =
+                lon1 +
+                Math.atan2(
+
+                    Math.sin(bearing) *
+                    Math.sin(angularDistance) *
+                    Math.cos(lat1),
+
+                    Math.cos(angularDistance) -
+                    Math.sin(lat1) *
+                    Math.sin(lat2)
+
+                );
+
+
+            return {
+
+                lat:
+                    lat2 *
+                    180 /
+                    Math.PI,
+
+                lng:
+                    lon2 *
+                    180 /
+                    Math.PI
+
+            };
+
+        }
+
+
+        // ==========================================
+        // BEARING
+        // ==========================================
+
+        function calculateBearing(
+            lat1,
+            lon1,
+            lat2,
+            lon2
+        ) {
+
+            const firstLat =
+                lat1 *
+                Math.PI /
+                180;
+
+
+            const secondLat =
+                lat2 *
+                Math.PI /
+                180;
+
+
+            const deltaLon =
+                (
+                    lon2 -
+                    lon1
+                ) *
+                Math.PI /
+                180;
+
+
+            const y =
+                Math.sin(deltaLon) *
+                Math.cos(secondLat);
+
+
+            const x =
+                Math.cos(firstLat) *
+                Math.sin(secondLat) -
+
+                Math.sin(firstLat) *
+                Math.cos(secondLat) *
+                Math.cos(deltaLon);
+
+
+            const bearing =
+                Math.atan2(
+                    y,
+                    x
+                ) *
+                180 /
+                Math.PI;
+
+
+            return (
+                bearing + 360
+            ) % 360;
+
+        }
+
+
+        // ==========================================
+        // CREATE NEARBY DETOUR POINTS
+        // ==========================================
+
+        function createDetourPoints(
+            route
+        ) {
+
+            const coordinates =
+                route.geometry.coordinates;
+
+
+            if (
+                !coordinates ||
+                coordinates.length < 8
+            ) {
+
+                return [];
+
+            }
+
+
+            const routeDistance =
+                route.distance;
+
+
+            /*
+             * IMPORTANT:
+             *
+             * Earlier we used 450m and 700m.
+             * That was too large for short journeys.
+             *
+             * Now the detour distance depends on
+             * the actual route length.
+             */
+
+            let offsets;
+
+
+            if (
+                routeDistance < 800
+            ) {
+
+                offsets = [
+                    60,
+                    110,
+                    180
+                ];
+
+            } else if (
+                routeDistance < 1500
+            ) {
+
+                offsets = [
+                    80,
+                    140,
+                    220
+                ];
+
+            } else if (
+                routeDistance < 3000
+            ) {
+
+                offsets = [
+                    100,
+                    180,
+                    280
+                ];
+
+            } else {
+
+                offsets = [
+                    130,
+                    220,
+                    350
+                ];
+
+            }
+
+
+            /*
+             * These positions deliberately stay
+             * relatively close to the route.
+             *
+             * This helps produce alternatives like
+             * the black route in the screenshot.
+             */
+
+            const positions = [
+                0.25,
+                0.40,
+                0.55,
+                0.70,
+                0.82
+            ];
+
+
+            const detourPoints = [];
+
+
+            positions.forEach(
+                function(position) {
+
+                    const index =
+                        Math.floor(
+                            (
+                                coordinates.length - 1
+                            ) *
+                            position
+                        );
+
+
+                    const current =
+                        coordinates[index];
+
+
+                    const next =
+                        coordinates[
+                            Math.min(
+                                index + 1,
+                                coordinates.length - 1
+                            )
+                        ];
+
+
+                    if (
+                        !current ||
+                        !next
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    const bearing =
+                        calculateBearing(
+                            current[1],
+                            current[0],
+                            next[1],
+                            next[0]
+                        );
+
+
+                    offsets.forEach(
+                        function(offset) {
+
+                            const leftPoint =
+                                destinationPoint(
+                                    current[1],
+                                    current[0],
+                                    offset,
+                                    bearing - 90
+                                );
+
+
+                            const rightPoint =
+                                destinationPoint(
+                                    current[1],
+                                    current[0],
+                                    offset,
+                                    bearing + 90
+                                );
+
+
+                            detourPoints.push(
+                                leftPoint
+                            );
+
+
+                            detourPoints.push(
+                                rightPoint
+                            );
+
+                        }
+                    );
+
+                }
+            );
+
+
+            /*
+             * Remove points that are almost identical.
+             */
+
+            const uniquePoints = [];
+
+
+            detourPoints.forEach(
+                function(point) {
+
+                    const duplicate =
+                        uniquePoints.some(
+                            function(existing) {
+
+                                return (
+                                    haversineDistance(
+                                        point.lat,
+                                        point.lng,
+                                        existing.lat,
+                                        existing.lng
+                                    ) < 35
+                                );
+
+                            }
+                        );
+
+
+                    if (
+                        !duplicate
+                    ) {
+
+                        uniquePoints.push(
+                            point
+                        );
+
+                    }
+
+                }
+            );
+
+
+            return uniquePoints;
+
+        }
+
+
+        // ==========================================
+        // MAXIMUM ACCEPTABLE ALTERNATIVE DISTANCE
+        // ==========================================
+
+        function getMaximumAlternativeDistance(
+            shortestDistance
+        ) {
+
+            /*
+             * We do NOT want extremely long detours.
+             *
+             * For short trips:
+             *     maximum = shortest + 250m
+             *
+             * For medium trips:
+             *     maximum = roughly 50% longer
+             *
+             * For longer trips:
+             *     maximum extra distance is capped.
+             */
+
+            const maximumExtra =
+                Math.max(
+                    250,
+                    Math.min(
+                        800,
+                        shortestDistance * 0.50
+                    )
+                );
+
+
+            return (
+                shortestDistance +
+                maximumExtra
+            );
+
+        }
+
+
+        // ==========================================
+        // REQUEST ROUTE THROUGH WAYPOINT
+        // ==========================================
+
+        async function requestDetourRoute(
+            waypoint
+        ) {
+
+            const startLng =
+                startCoordinates.lng;
+
+
+            const startLat =
+                startCoordinates.lat;
+
+
+            const destinationLng =
+                destinationCoordinates.lng;
+
+
+            const destinationLat =
+                destinationCoordinates.lat;
+
+
+            const waypointLng =
+                waypoint.lng;
+
+
+            const waypointLat =
+                waypoint.lat;
+
+
+            const routingUrl =
+                "https://router.project-osrm.org/route/v1/driving/" +
+
+                startLng +
+                "," +
+                startLat +
+                ";" +
+
+                waypointLng +
+                "," +
+                waypointLat +
+                ";" +
+
+                destinationLng +
+                "," +
+                destinationLat +
+
+                "?overview=full" +
+                "&geometries=geojson" +
+                "&steps=false" +
+                "&alternatives=false";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        routingUrl
+                    );
+
+
+                if (
+                    !response.ok
+                ) {
+
+                    return null;
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    data.code !== "Ok" ||
+                    !data.routes ||
+                    !data.routes.length
+                ) {
+
+                    return null;
+
+                }
+
+
+                return data.routes[0];
+
+            } catch (error) {
+
+                console.error(
+                    "Nearby alternative route error:",
+                    error
+                );
+
+
+                return null;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // CREATE NEARBY ALTERNATIVE ROUTES
+        // ==========================================
+
+        async function createNearbyAlternatives(
+            shortestRoute
+        ) {
+
+            const detourPoints =
+                createDetourPoints(
+                    shortestRoute
+                );
+
+
+            if (
+                !detourPoints.length
+            ) {
+
+                return [];
+
+            }
+
+
+            const maximumDistance =
+                getMaximumAlternativeDistance(
+                    shortestRoute.distance
+                );
+
+
+            /*
+             * We request real OSRM routes through
+             * nearby points.
+             */
+
+            const results =
+                await Promise.all(
+                    detourPoints.map(
+                        function(point) {
+
+                            return requestDetourRoute(
+                                point
+                            );
+
+                        }
+                    )
+                );
+
+
+            const alternatives = [];
+
+
+            results.forEach(
+                function(route) {
+
+                    if (
+                        !route
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                     * Must actually be longer than
+                     * the shortest route.
+                     */
+
+                    if (
+                        route.distance <=
+                        shortestRoute.distance + 40
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                     * Reject the very long green-loop
+                     * type routes.
+                     */
+
+                    if (
+                        route.distance >
+                        maximumDistance
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                     * Must be a genuinely different
+                     * road route.
+                     */
+
+                    if (
+                        !routesAreDifferent(
+                            route,
+                            shortestRoute
+                        )
+                    ) {
+
+                        return;
+
+                    }
+
+
+                    /*
+                     * Do not add duplicate alternatives.
+                     */
+
+                    const alreadyAdded =
+                        alternatives.some(
+                            function(existing) {
+
+                                return (
+                                    !routesAreDifferent(
+                                        existing,
+                                        route
+                                    )
+                                );
+
+                            }
+                        );
+
+
+                    if (
+                        !alreadyAdded
+                    ) {
+
+                        alternatives.push(
+                            route
+                        );
+
+                    }
+
+                }
+            );
+
+
+            /*
+             * Sort nearby alternatives by distance.
+             *
+             * This means we keep practical routes
+             * instead of extremely long detours.
+             */
+
+            alternatives.sort(
+                function(a, b) {
+
+                    return (
+                        a.distance -
+                        b.distance
+                    );
+
+                }
+            );
+
+
+            return alternatives;
+
+        }
+
+
+        // ==========================================
+        // CHOOSE BEST PRACTICAL ALTERNATIVE
+        // ==========================================
+
+        function chooseBestAlternative(
+            shortestRoute,
+            analysedRoutes
+        ) {
+
+            if (
+                !analysedRoutes.length
+            ) {
+
+                return null;
+
+            }
+
+
+            /*
+             * First look only at routes having
+             * fewer hazards than the shortest route.
+             */
+
+            const lowerHazardRoutes =
+                analysedRoutes.filter(
+                    function(route) {
+
+                        return (
+                            route.hazards.length <
+                            shortestRoute.hazards.length
+                        );
+
+                    }
+                );
+
+
+            if (
+                lowerHazardRoutes.length
+            ) {
+
+                /*
+                 * First minimize hazard count.
+                 *
+                 * If two alternatives have the same
+                 * hazard count, choose the shorter one.
+                 */
+
+                lowerHazardRoutes.sort(
+                    function(a, b) {
+
+                        if (
+                            a.hazards.length !==
+                            b.hazards.length
+                        ) {
+
+                            return (
+                                a.hazards.length -
+                                b.hazards.length
+                            );
+
+                        }
+
+
+                        return (
+                            a.distance -
+                            b.distance
+                        );
+
+                    }
+                );
+
+
+                return lowerHazardRoutes[0];
+
+            }
+
+
+            /*
+             * If no route has fewer hazards,
+             * choose the closest practical alternative.
+             */
+
+            const practicalRoutes =
+                analysedRoutes
+                    .slice()
+                    .sort(
+                        function(a, b) {
+
+                            return (
+                                a.distance -
+                                b.distance
+                            );
+
+                        }
+                    );
+
+
+            return (
+                practicalRoutes[0] ||
+                null
+            );
+
+        }
+
+
+        // ==========================================
+        // DRAW ROUTES
+        // ==========================================
+
+        function drawRoutes(routes) {
+
+            if (shortestRouteLine) {
+
+                routeMap.removeLayer(
+                    shortestRouteLine
+                );
+
+                shortestRouteLine =
+                    null;
+
+            }
+
+
+            if (saferRouteLine) {
+
+                routeMap.removeLayer(
+                    saferRouteLine
+                );
+
+                saferRouteLine =
+                    null;
+
+            }
+
+
+            // --------------------------------------
+            // SHORTEST ROUTE
+            // --------------------------------------
+
+            if (routes[0]) {
+
+                shortestRouteLine =
+                    L.geoJSON(
+                        routes[0].geometry,
+                        {
+                            style: {
+
+                                color: "#1769aa",
+
+                                weight: 7,
+
+                                opacity: 0.9,
+
+                                lineCap: "round",
+
+                                lineJoin: "round"
+
+                            }
+                        }
+                    ).addTo(
+                        routeMap
+                    );
+
+
+                shortestRouteLine.on(
+                    "click",
+                    function() {
+
+                        selectRoute(0);
+
+                    }
+                );
+
+            }
+
+
+            // --------------------------------------
+            // ALTERNATIVE ROUTE
+            // --------------------------------------
+
+            if (routes[1]) {
+
+                saferRouteLine =
+                    L.geoJSON(
+                        routes[1].geometry,
+                        {
+                            style: {
+
+                                color: "#218c5a",
+
+                                weight: 8,
+
+                                opacity: 0.95,
+
+                                dashArray:
+                                    "12 8",
+
+                                lineCap: "round",
+
+                                lineJoin: "round"
+
+                            }
+                        }
+                    ).addTo(
+                        routeMap
+                    );
+
+
+                saferRouteLine.bringToFront();
+
+
+                saferRouteLine.on(
+                    "click",
+                    function() {
+
+                        selectRoute(1);
+
+                    }
+                );
+
+            }
+
+
+            // --------------------------------------
+            // FIT MAP
+            // --------------------------------------
+
+            const layers = [
+                startMarker,
+                destinationMarker,
+                shortestRouteLine,
+                saferRouteLine
+            ].filter(Boolean);
+
+
+            if (
+                layers.length
+            ) {
+
+                const allBounds =
+                    L.featureGroup(
+                        layers
+                    );
+
+
+                routeMap.fitBounds(
+                    allBounds.getBounds(),
+                    {
+                        padding: [
+                            30,
+                            30
+                        ]
+                    }
+                );
+
+            }
+
+        }
+
+
+        // ==========================================
+        // ROUTE HAZARD HTML
+        // ==========================================
+
+        function createHazardList(
+            hazards
+        ) {
+
+            if (!hazards.length) {
+
+                return `
+                    <div class="no-hazards">
+                        ✓ No reported hazards were detected near this route.
+                    </div>
+                `;
+
+            }
+
+
+            let html = `
+                <div class="hazard-list-title">
+                    Hazards near this route
+                </div>
+            `;
+
+
+            hazards.forEach(
+                function(hazard) {
+
+                    html += `
+
+                        <div class="hazard-item">
+
+                            <div class="hazard-item-title">
+
+                                <span class="hazard-dot"></span>
+
+                                ${escapeHtml(
+                                    hazard.category
+                                )}
+
+                            </div>
+
+                            <div class="hazard-item-location">
+
+                                ${escapeHtml(
+                                    hazard.location
+                                )}
+
+                            </div>
+
+                            <div class="hazard-item-type">
+
+                                ${escapeHtml(
+                                    hazard.type
+                                )}
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+            );
+
+
+            return html;
+
+        }
+
+
+        // ==========================================
+        // DISPLAY ROUTE INFORMATION
+        // ==========================================
+
+        function displayRouteInformation(
+            routes
+        ) {
+
+            routeData =
+                routes;
+
+
+            routeOptions.style.display =
+                "block";
+
+
+            // --------------------------------------
+            // ROUTE 1
+            // --------------------------------------
+
+            const shortest =
+                routes[0];
+
+
+            document
+                .getElementById(
+                    "shortest-distance"
+                )
+                .textContent =
+                formatDistance(
+                    shortest.distance
+                );
+
+
+            document
+                .getElementById(
+                    "shortest-time"
+                )
+                .textContent =
+                formatTime(
+                    shortest.duration
+                );
+
+
+            document
+                .getElementById(
+                    "shortest-hazard-count"
+                )
+                .textContent =
+                shortest.hazards.length;
+
+
+            document
+                .getElementById(
+                    "shortest-hazard-list"
+                )
+                .innerHTML =
+                createHazardList(
+                    shortest.hazards
+                );
+
+
+            if (
+                !shortest.hazards.length
+            ) {
+
+                document
+                    .getElementById(
+                        "shortest-hazard-summary"
+                    )
+                    .innerHTML = `
+                        <span class="safe-summary">
+                            ✓ No reported hazards near this route.
+                        </span>
+                    `;
+
+            } else {
+
+                document
+                    .getElementById(
+                        "shortest-hazard-summary"
+                    )
+                    .innerHTML = `
+                        <span class="warning-summary">
+                            ⚠ ${shortest.hazards.length}
+                            reported hazard(s) near this route.
+                        </span>
+                    `;
+
+            }
+
+
+            // --------------------------------------
+            // ROUTE 2
+            // --------------------------------------
+
+            const alternative =
+                routes[1];
+
+
+            const saferCard =
+                document.getElementById(
+                    "safer-route-card"
+                );
+
+
+            const saferButton =
+                document.getElementById(
+                    "select-safer-btn"
+                );
+
+
+            if (!alternative) {
+
+                saferCard.classList.add(
+                    "route-unavailable"
+                );
+
+
+                document
+                    .getElementById(
+                        "safer-distance"
+                    )
+                    .textContent =
+                    "—";
+
+
+                document
+                    .getElementById(
+                        "safer-time"
+                    )
+                    .textContent =
+                    "—";
+
+
+                document
+                    .getElementById(
+                        "safer-hazard-count"
+                    )
+                    .textContent =
+                    "—";
+
+
+                document
+                    .getElementById(
+                        "safer-route-label"
+                    )
+                    .textContent =
+                    "ALTERNATIVE ROUTE";
+
+
+                document
+                    .getElementById(
+                        "safer-route-title"
+                    )
+                    .textContent =
+                    "Alternative Route";
+
+
+                document
+                    .getElementById(
+                        "safer-comparison-message"
+                    )
+                    .innerHTML = `
+                        <strong>
+                            No nearby alternative route was found.
+                        </strong>
+                        <br>
+                        The available road network did not provide
+                        another practical route within a reasonable
+                        distance of the shortest route.
+                    `;
+
+
+                document
+                    .getElementById(
+                        "safer-hazard-summary"
+                    )
+                    .innerHTML =
+                    "";
+
+
+                document
+                    .getElementById(
+                        "safer-hazard-list"
+                    )
+                    .innerHTML =
+                    "";
+
+
+                saferButton.disabled =
+                    true;
+
+
+                return;
+
+            }
+
+
+            saferCard.classList.remove(
+                "route-unavailable"
+            );
+
+
+            saferButton.disabled =
+                false;
+
+
+            const hasFewerHazards =
+                alternative.hazards.length <
+                shortest.hazards.length;
+
+
+            document
+                .getElementById(
+                    "safer-route-label"
+                )
+                .textContent =
+                hasFewerHazards
+                    ? "LOWER-HAZARD ROUTE"
+                    : "ALTERNATIVE ROUTE";
+
+
+            document
+                .getElementById(
+                    "safer-route-title"
+                )
+                .textContent =
+                hasFewerHazards
+                    ? "Lower-Hazard / Safer Route"
+                    : "Nearby Longer / Alternative Route";
+
+
+            document
+                .getElementById(
+                    "safer-distance"
+                )
+                .textContent =
+                formatDistance(
+                    alternative.distance
+                );
+
+
+            document
+                .getElementById(
+                    "safer-time"
+                )
+                .textContent =
+                formatTime(
+                    alternative.duration
+                );
+
+
+            document
+                .getElementById(
+                    "safer-hazard-count"
+                )
+                .textContent =
+                alternative.hazards.length;
+
+
+            document
+                .getElementById(
+                    "safer-hazard-list"
+                )
+                .innerHTML =
+                createHazardList(
+                    alternative.hazards
+                );
+
+
+            // --------------------------------------
+            // HAZARD SUMMARY
+            // --------------------------------------
+
+            if (
+                !alternative.hazards.length
+            ) {
+
+                document
+                    .getElementById(
+                        "safer-hazard-summary"
+                    )
+                    .innerHTML = `
+                        <span class="safe-summary">
+                            ✓ No reported hazards near this route.
+                        </span>
+                    `;
+
+            } else {
+
+                document
+                    .getElementById(
+                        "safer-hazard-summary"
+                    )
+                    .innerHTML = `
+                        <span class="warning-summary">
+                            ⚠ ${alternative.hazards.length}
+                            reported hazard(s) near this route.
+                        </span>
+                    `;
+
+            }
+
+
+            // --------------------------------------
+            // COMPARISON
+            // --------------------------------------
+
+            const distanceDifference =
+                alternative.distance -
+                shortest.distance;
+
+
+            const timeDifference =
+                alternative.duration -
+                shortest.duration;
+
+
+            let comparisonText =
+                "";
+
+
+            if (
+                hasFewerHazards
+            ) {
+
+                comparisonText =
+                    `
+                    <strong>
+                        Lower-hazard route:
+                    </strong>
+                    ${shortest.hazards.length -
+                    alternative.hazards.length}
+                    fewer reported hazard(s).
+                    `;
+
+            } else {
+
+                comparisonText =
+                    `
+                    <strong>
+                        Nearby alternative route:
+                    </strong>
+                    This route provides another practical
+                    road option close to the shortest route.
+                    `;
+
+            }
+
+
+            if (
+                distanceDifference > 50
+            ) {
+
+                comparisonText +=
+                    `
+                    <br>
+                    This route is
+                    ${formatDistance(
+                        distanceDifference
+                    )}
+                    longer than the shortest route.
+                    `;
+
+            } else {
+
+                comparisonText +=
+                    `
+                    <br>
+                    The route distances are very close.
+                    `;
+
+            }
+
+
+            if (
+                timeDifference > 60
+            ) {
+
+                comparisonText +=
+                    `
+                    <br>
+                    Estimated travel time is about
+                    ${formatTime(
+                        timeDifference
+                    )}
+                    longer.
+                    `;
+
+            }
+
+
+            document
+                .getElementById(
+                    "safer-comparison-message"
+                )
+                .innerHTML =
+                comparisonText;
+
+        }
+
+
+        // ==========================================
+        // SELECT ROUTE
+        // ==========================================
+
+        function selectRoute(
+            index
+        ) {
+
+            if (
+                !routeData[index]
+            ) {
+
+                return;
+
+            }
+
+
+            selectedRouteIndex =
+                index;
+
+
+            const selectedRoute =
+                routeData[index];
+
+
+            // --------------------------------------
+            // RESET CARDS
+            // --------------------------------------
+
+            document
+                .getElementById(
+                    "shortest-route-card"
+                )
+                .classList.remove(
+                    "selected-route"
+                );
+
+
+            document
+                .getElementById(
+                    "safer-route-card"
+                )
+                .classList.remove(
+                    "selected-route"
+                );
+
+
+            // --------------------------------------
+            // SELECT CARD
+            // --------------------------------------
+
+            if (
+                index === 0
+            ) {
+
+                document
+                    .getElementById(
+                        "shortest-route-card"
+                    )
+                    .classList.add(
+                        "selected-route"
+                    );
+
+            } else {
+
+                document
+                    .getElementById(
+                        "safer-route-card"
+                    )
+                    .classList.add(
+                        "selected-route"
+                    );
+
+            }
+
+
+            // --------------------------------------
+            // ROUTE LINE STYLE
+            // --------------------------------------
+
+            if (
+                shortestRouteLine
+            ) {
+
+                shortestRouteLine.setStyle({
+
+                    weight:
+                        index === 0
+                            ? 9
+                            : 5,
+
+                    opacity:
+                        index === 0
+                            ? 1
+                            : 0.45
+
+                });
+
+            }
+
+
+            if (
+                saferRouteLine
+            ) {
+
+                saferRouteLine.setStyle({
+
+                    weight:
+                        index === 1
+                            ? 10
+                            : 5,
+
+                    opacity:
+                        index === 1
+                            ? 1
+                            : 0.45
+
+                });
+
+
+                if (
+                    index === 1
+                ) {
+
+                    saferRouteLine.bringToFront();
+
+                }
+
+            }
+
+
+            showMessage(
+                "Selected " +
+                (
+                    index === 0
+                        ? "shortest route"
+                        : "alternative route"
+                ) +
+                ". Follow the highlighted route on the map."
+            );
+
+
+            // --------------------------------------
+            // MAP POPUP
+            // --------------------------------------
+
+            const routeName =
+                index === 0
+                    ? "Shortest Route"
+                    : "Alternative Route";
+
+
+            const middleIndex =
+                Math.floor(
+                    selectedRoute
+                        .geometry
+                        .coordinates
+                        .length / 2
+                );
+
+
+            const middlePoint =
+                selectedRoute
+                    .geometry
+                    .coordinates[
+                        middleIndex
+                    ];
+
+
+            L.popup()
+                .setLatLng(
+                    middlePoint
+                        .slice()
+                        .reverse()
+                )
+                .setContent(
+                    "<strong>" +
+                    routeName +
+                    "</strong><br>" +
+                    formatDistance(
+                        selectedRoute.distance
+                    ) +
+                    " • " +
+                    formatTime(
+                        selectedRoute.duration
+                    ) +
+                    "<br>Hazards: " +
+                    selectedRoute.hazards.length
+                )
+                .openOn(
+                    routeMap
+                );
+
+        }
+
+
+        // ==========================================
+        // SELECT SHORTEST
+        // ==========================================
+
+        document
+            .getElementById(
+                "select-shortest-btn"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    selectRoute(0);
+
+                }
+            );
+
+
+        // ==========================================
+        // SELECT ALTERNATIVE
+        // ==========================================
+
+        document
+            .getElementById(
+                "select-safer-btn"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    selectRoute(1);
+
+                }
+            );
+
+
+        // ==========================================
+        // COMPARE ROUTES
+        // ==========================================
+
+        document
+            .getElementById(
+                "find-route-btn"
+            )
+            .addEventListener(
+                "click",
+                async function() {
+
+                    const startText =
+                        startInput.value.trim();
+
+
+                    const destinationText =
+                        destinationInput.value.trim();
+
+
+                    if (!startText) {
+
+                        showMessage(
+                            "Please enter or select a starting location."
+                        );
+
+
+                        startInput.focus();
+
+                        return;
+
+                    }
+
+
+                    if (!destinationText) {
+
+                        showMessage(
+                            "Please enter or select a destination."
+                        );
+
+
+                        destinationInput.focus();
+
+                        return;
+
+                    }
+
+
+                    const button =
+                        document.getElementById(
+                            "find-route-btn"
+                        );
+
+
+                    button.disabled =
+                        true;
+
+
+                    button.textContent =
+                        "Comparing Routes...";
+
+
+                    showMessage(
+                        "Finding nearby routes and checking reported hazards..."
+                    );
+
+
+                    try {
+
+                        // ----------------------------------
+                        // START LOCATION
+                        // ----------------------------------
+
+                        if (
+                            !startCoordinates
+                        ) {
+
+                            const startResult =
+                                await geocodeLocation(
+                                    startText
+                                );
+
+
+                            setStartLocation(
+                                startResult.lat,
+                                startResult.lng,
+                                startResult.displayName
+                            );
+
+                        }
+
+
+                        // ----------------------------------
+                        // DESTINATION
+                        // ----------------------------------
+
+                        if (
+                            !destinationCoordinates
+                        ) {
+
+                            const destinationResult =
+                                await geocodeLocation(
+                                    destinationText
+                                );
+
+
+                            setDestinationLocation(
+                                destinationResult.lat,
+                                destinationResult.lng,
+                                destinationResult.displayName
+                            );
+
+                        }
+
+
+                        // ----------------------------------
+                        // LOAD HAZARDS
+                        // ----------------------------------
+
+                        const hazards =
+                            await loadHazards();
+
+
+                        // ----------------------------------
+                        // COORDINATES
+                        // ----------------------------------
+
+                        const startLng =
+                            startCoordinates.lng;
+
+
+                        const startLat =
+                            startCoordinates.lat;
+
+
+                        const destinationLng =
+                            destinationCoordinates.lng;
+
+
+                        const destinationLat =
+                            destinationCoordinates.lat;
+
+
+                        // ----------------------------------
+                        // PRIMARY OSRM REQUEST
+                        // ----------------------------------
+
+                        const routingUrl =
+                            "https://router.project-osrm.org/route/v1/driving/" +
+
+                            startLng +
+                            "," +
+                            startLat +
+                            ";" +
+                            destinationLng +
+                            "," +
+                            destinationLat +
+
+                            "?alternatives=3" +
+                            "&overview=full" +
+                            "&geometries=geojson";
+
+
+                        const response =
+                            await fetch(
+                                routingUrl
+                            );
+
+
+                        if (
+                            !response.ok
+                        ) {
+
+                            throw new Error(
+                                "Routing service is unavailable."
+                            );
+
+                        }
+
+
+                        const data =
+                            await response.json();
+
+
+                        if (
+                            data.code !== "Ok" ||
+                            !data.routes ||
+                            !data.routes.length
+                        ) {
+
+                            throw new Error(
+                                "No route could be found between the selected locations."
+                            );
+
+                        }
+
+
+                        console.log(
+                            "OSRM primary routes:",
+                            data.routes.length
+                        );
+
+
+                        // ----------------------------------
+                        // PRIMARY ROUTES
+                        // ----------------------------------
+
+                        let availableRoutes =
+                            data.routes.slice(
+                                0,
+                                4
+                            );
+
+
+                        // ----------------------------------
+                        // REMOVE DUPLICATES
+                        // ----------------------------------
+
+                        const distinctRoutes =
+                            [];
+
+
+                        availableRoutes.forEach(
+                            function(route) {
+
+                                const duplicate =
+                                    distinctRoutes.some(
+                                        function(existing) {
+
+                                            return (
+                                                !routesAreDifferent(
+                                                    existing,
+                                                    route
+                                                )
+                                            );
+
+                                        }
+                                    );
+
+
+                                if (
+                                    !duplicate
+                                ) {
+
+                                    distinctRoutes.push(
+                                        route
+                                    );
+
+                                }
+
+                            }
+                        );
+
+
+                        availableRoutes =
+                            distinctRoutes;
+
+
+                        // ----------------------------------
+                        // SORT PRIMARY ROUTES
+                        // ----------------------------------
+
+                        availableRoutes.sort(
+                            function(a, b) {
+
+                                return (
+                                    a.distance -
+                                    b.distance
+                                );
+
+                            }
+                        );
+
+
+                        // ----------------------------------
+                        // SHORTEST ROUTE
+                        // ----------------------------------
+
+                        const shortestRawRoute =
+                            availableRoutes[0];
+
+
+                        // ----------------------------------
+                        // FIND NEARBY ALTERNATIVES
+                        // ----------------------------------
+
+                        showMessage(
+                            "Searching nearby roads for a shorter practical alternative..."
+                        );
+
+
+                        /*
+                         * IMPORTANT:
+                         *
+                         * We now run the nearby-detour search
+                         * EVEN WHEN OSRM already returned
+                         * multiple alternatives.
+                         *
+                         * This is what helps us find routes
+                         * similar to the black route shown
+                         * in your screenshot.
+                         */
+
+                        const nearbyAlternatives =
+                            await createNearbyAlternatives(
+                                shortestRawRoute
+                            );
+
+
+                        // ----------------------------------
+                        // MERGE PRIMARY + NEARBY ROUTES
+                        // ----------------------------------
+
+                        nearbyAlternatives.forEach(
+                            function(route) {
+
+                                const duplicate =
+                                    availableRoutes.some(
+                                        function(existing) {
+
+                                            return (
+                                                !routesAreDifferent(
+                                                    existing,
+                                                    route
+                                                )
+                                            );
+
+                                        }
+                                    );
+
+
+                                if (
+                                    !duplicate
+                                ) {
+
+                                    availableRoutes.push(
+                                        route
+                                    );
+
+                                }
+
+                            }
+                        );
+
+
+                        // ----------------------------------
+                        // SORT ALL ROUTES
+                        // ----------------------------------
+
+                        availableRoutes.sort(
+                            function(a, b) {
+
+                                return (
+                                    a.distance -
+                                    b.distance
+                                );
+
+                            }
+                        );
+
+
+                        // ----------------------------------
+                        // HAZARD ANALYSIS
+                        // ----------------------------------
+
+                        const analysedRoutes =
+                            availableRoutes.map(
+                                function(route) {
+
+                                    const routeCoordinates =
+                                        route
+                                            .geometry
+                                            .coordinates;
+
+
+                                    const routeHazards =
+                                        removeDuplicateHazards(
+                                            getRouteHazards(
+                                                routeCoordinates,
+                                                hazards
+                                            )
+                                        );
+
+
+                                    return {
+
+                                        ...route,
+
+                                        hazards:
+                                            routeHazards
+
+                                    };
+
+                                }
+                            );
+
+
+                        // ----------------------------------
+                        // SHORTEST ROUTE
+                        // ----------------------------------
+
+                        const shortestRoute =
+                            analysedRoutes[0];
+
+
+                        // ----------------------------------
+                        // REMOVE ROUTES THAT ARE
+                        // EXCESSIVELY LONG
+                        // ----------------------------------
+
+                        const maximumAlternativeDistance =
+                            getMaximumAlternativeDistance(
+                                shortestRoute.distance
+                            );
+
+
+                        const practicalAlternatives =
+                            analysedRoutes
+                                .slice(1)
+                                .filter(
+                                    function(route) {
+
+                                        return (
+                                            route.distance >
+                                            shortestRoute.distance +
+                                            40
+                                        ) &&
+                                        (
+                                            route.distance <=
+                                            maximumAlternativeDistance
+                                        );
+
+                                    }
+                                );
+
+
+                        console.log(
+                            "SafePath practical alternatives:",
+                            practicalAlternatives.map(
+                                function(route) {
+
+                                    return {
+
+                                        distance:
+                                            route.distance,
+
+                                        extraDistance:
+                                            route.distance -
+                                            shortestRoute.distance,
+
+                                        hazards:
+                                            route.hazards.length
+
+                                    };
+
+                                }
+                            )
+                        );
+
+
+                        // ----------------------------------
+                        // CHOOSE BEST ALTERNATIVE
+                        // ----------------------------------
+
+                        const secondRoute =
+                            chooseBestAlternative(
+                                shortestRoute,
+                                practicalAlternatives
+                            );
+
+
+                        // ----------------------------------
+                        // FINAL ROUTES
+                        // ----------------------------------
+
+                        const finalRoutes =
+                            secondRoute
+                                ? [
+                                    shortestRoute,
+                                    secondRoute
+                                ]
+                                : [
+                                    shortestRoute
+                                ];
+
+
+                        console.log(
+                            "SafePath final routes:",
+                            finalRoutes.map(
+                                function(route) {
+
+                                    return {
+
+                                        distance:
+                                            route.distance,
+
+                                        duration:
+                                            route.duration,
+
+                                        hazards:
+                                            route.hazards.length
+
+                                    };
+
+                                }
+                            )
+                        );
+
+
+                        // ----------------------------------
+                        // DRAW BOTH ROUTES
+                        // ----------------------------------
+
+                        drawRoutes(
+                            finalRoutes
+                        );
+
+
+                        // ----------------------------------
+                        // DISPLAY BOTH ROUTES
+                        // ----------------------------------
+
+                        displayRouteInformation(
+                            finalRoutes
+                        );
+
+
+                        // ----------------------------------
+                        // DEFAULT SELECTION
+                        // ----------------------------------
+
+                        selectRoute(0);
+
+
+                        // ----------------------------------
+                        // FINAL MESSAGE
+                        // ----------------------------------
+
+                        if (
+                            secondRoute &&
+                            secondRoute.hazards.length <
+                            shortestRoute.hazards.length
+                        ) {
+
+                            showMessage(
+                                "Two nearby route options found. The green route has fewer reported hazards while staying relatively close to the shortest route."
+                            );
+
+                        } else if (
+                            secondRoute
+                        ) {
+
+                            showMessage(
+                                "Two nearby route options are available. The green route is a practical alternative to the shortest route."
+                            );
+
+                        } else {
+
+                            showMessage(
+                                "Only one practical road route was available for this journey."
+                            );
+
+                        }
+
+                    } catch (error) {
+
+                        console.error(
+                            "Route error:",
+                            error
+                        );
+
+
+                        routeOptions.style.display =
+                            "none";
+
+
+                        showMessage(
+                            error.message ||
+                            "Unable to calculate the route."
+                        );
+
+                    } finally {
+
+                        button.disabled =
+                            false;
+
+
+                        button.textContent =
+                            "Compare Routes";
+
+                    }
+
+                }
+            );
+
+
+        // ==========================================
+        // RESET ROUTE DATA WHEN INPUT CHANGES
+        // ==========================================
+
+        startInput.addEventListener(
+            "input",
+            function() {
+
+                startCoordinates =
+                    null;
+
+            }
+        );
+
+
+        destinationInput.addEventListener(
+            "input",
+            function() {
+
+                destinationCoordinates =
+                    null;
+
+            }
+        );
+
+
+        // ==========================================
+        // INITIAL HAZARDS
+        // ==========================================
+
+        loadHazards();
+
+    </script>
+
+</body>
+
+</html>

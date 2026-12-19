@@ -1,0 +1,168 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+}
+
+.auth-page {
+    min-height: 100vh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 30px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+
+    background: white;
+
+    padding: 40px;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.10);
+
+    text-align: center;
+}
+
+.auth-logo {
+    font-size: 52px;
+
+    margin-bottom: 5px;
+}
+
+.auth-card h1 {
+    margin: 0;
+
+    color: #123c69;
+
+    font-size: 32px;
+}
+
+.tagline {
+    color: #687587;
+
+    margin-top: 6px;
+
+    margin-bottom: 30px;
+}
+
+.auth-card h2 {
+    color: #123c69;
+
+    margin-bottom: 8px;
+}
+
+.description {
+    color: #687587;
+
+    margin-bottom: 25px;
+
+    font-size: 14px;
+}
+
+.auth-card form {
+    text-align: left;
+}
+
+.auth-card label {
+    display: block;
+
+    margin-top: 16px;
+
+    margin-bottom: 7px;
+
+    font-weight: 600;
+
+    color: #26384d;
+}
+
+.auth-card input {
+    width: 100%;
+
+    padding: 13px;
+
+    border: 1px solid #ccd6e2;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    outline: none;
+}
+
+.auth-card input:focus {
+    border-color: #1769aa;
+
+    box-shadow:
+        0 0 0 3px rgba(23, 105, 170, 0.10);
+}
+
+.auth-button {
+    width: 100%;
+
+    margin-top: 25px;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #123c69;
+
+    color: white;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.auth-button:hover {
+    background: #0d2d50;
+}
+
+.account-link {
+    margin-top: 25px;
+
+    color: #687587;
+
+    font-size: 14px;
+}
+
+.account-link a {
+    color: #1769aa;
+
+    font-weight: bold;
+
+    text-decoration: none;
+}
+
+.error-message {
+    background: #fff1f1;
+
+    color: #c0392b;
+
+    border: 1px solid #f0c5c5;
+
+    padding: 11px;
+
+    border-radius: 7px;
+
+    margin-bottom: 15px;
+
+    font-size: 14px;
+}

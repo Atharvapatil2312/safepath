@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Safety Map | SafePath Admin</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='admin.css') }}">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+
+        /* ==========================================
+           SAFEPATH ADMIN HAZARD MARKERS
+        ========================================== */
+
+        .safepath-hazard-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .hazard-icon {
+            width: 40px;
+            height: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 50%;
+
+            background: white;
+
+            border: 2px solid #123c69;
+
+            box-shadow:
+                0 3px 10px rgba(0, 0, 0, 0.22);
+
+            font-size: 22px;
+
+            line-height: 1;
+        }
+
+        .hazard-icon.road {
+            border-color: #1769aa;
+        }
+
+        .hazard-icon.lighting {
+            border-color: #d49b00;
+        }
+
+        .hazard-icon.water {
+            border-color: #3498db;
+        }
+
+        .hazard-icon.construction {
+            border-color: #e67e22;
+        }
+
+        .hazard-icon.other {
+            border-color: #c0392b;
+        }
+
+    </style>
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     ADMIN SIDEBAR
+========================================= -->
+
+<aside class="sidebar">
+
+
+    <div class="sidebar-logo">
+
+        <h1>
+            SafePath
+        </h1>
+
+        <p>
+            Administration
+        </p>
+
+    </div>
+
+
+
+    <nav class="sidebar-nav">
+
+
+        <a href="{{ url_for('admin') }}"
+           class="nav-item">
+
+            Dashboard
+
+        </a>
+
+
+        <a href="{{ url_for('admin_map') }}"
+           class="nav-item active">
+
+            Safety Map
+
+        </a>
+
+
+        <a href="{{ url_for('admin_reports_page') }}"
+           class="nav-item">
+
+            Reports
+
+        </a>
+
+
+        <a href="{{ url_for('admin_incidents_page') }}"
+           class="nav-item">
+
+            Incidents
+
+        </a>
+
+
+        <a href="{{ url_for('admin_safety_notices_page') }}"
+           class="nav-item">
+
+            Safety Notices
+
+        </a>
+
+
+    </nav>
+
+
+
+    <div class="sidebar-bottom">
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="logout-link">
+
+            Logout
+
+        </a>
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
+<div class="main-content">
+
+
+    <header class="topbar">
+
+
+        <div>
+
+            <h2>
+                Safety Map
+            </h2>
+
+            <p>
+                SafePath administrator map
+            </p>
+
+        </div>
+
+
+
+        <div class="admin-profile">
+
+
+            <div class="profile-circle">
+                A
+            </div>
+
+
+
+            <div>
+
+                <strong>
+                    {{ admin_username }}
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+
+    <main class="dashboard-container">
+
+
+        <section class="welcome-card">
+
+            <h1>
+                SafePath Safety Map
+            </h1>
+
+            <p>
+                View approved community reports and
+                administrator-created safety incidents.
+            </p>
+
+        </section>
+
+
+
+        <section class="admin-map-container">
+
+            <div id="adminMap"></div>
+
+        </section>
+
+
+    </main>
+
+
+
+    <footer>
+
+        <p>
+
+            SafePath © 2026
+
+            <span>
+                •
+            </span>
+
+            Administrator Panel
+
+        </p>
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- =========================================
+     LEAFLET MAP SCRIPT
+========================================= -->
+
+<script>
+
+
+// =========================================
+// CREATE MAP
+// =========================================
+
+const map = L.map("adminMap").setView(
+    [19.2183, 73.0867],
+    13
+);
+
+
+
+// =========================================
+// OPENSTREETMAP
+// =========================================
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution:
+            "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+
+
+// =========================================
+// CONVERT CATEGORY TO MAP TYPE
+// =========================================
+
+function getHazardType(category) {
+
+    const value =
+        String(category || "").toLowerCase().trim();
+
+
+    if (value === "road hazard") {
+        return "road";
+    }
+
+
+    if (value === "poor lighting") {
+        return "lighting";
+    }
+
+
+    if (value === "waterlogging") {
+        return "water";
+    }
+
+
+    if (
+        value === "construction / obstruction" ||
+        value === "construction hazard"
+    ) {
+        return "construction";
+    }
+
+
+    return "other";
+}
+
+
+
+// =========================================
+// CREATE HAZARD ICON
+// =========================================
+
+function createHazardIcon(category) {
+
+    const type =
+        getHazardType(category);
+
+
+    let symbol = "⚠️";
+
+
+    if (type === "road") {
+        symbol = "🛣️";
+    }
+
+    else if (type === "lighting") {
+        symbol = "💡";
+    }
+
+    else if (type === "water") {
+        symbol = "💧";
+    }
+
+    else if (type === "construction") {
+        symbol = "🚧";
+    }
+
+
+    return L.divIcon({
+
+        className:
+            "safepath-hazard-marker",
+
+        html:
+            `<div class="hazard-icon ${type}">
+                ${symbol}
+             </div>`,
+
+        iconSize: [40, 40],
+
+        iconAnchor: [20, 20],
+
+        popupAnchor: [0, -20]
+
+    });
+
+}
+
+
+
+// =========================================
+// LOAD APPROVED USER REPORTS
+// =========================================
+
+fetch("/api/admin-reports")
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load reports."
+            );
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(data => {
+
+        data.reports.forEach(report => {
+
+            if (
+                report.latitude === null ||
+                report.longitude === null
+            ) {
+
+                return;
+
+            }
+
+
+            const marker = L.marker(
+
+                [
+                    report.latitude,
+                    report.longitude
+                ],
+
+                {
+                    icon:
+                        createHazardIcon(
+                            report.category
+                        )
+                }
+
+            ).addTo(map);
+
+
+            marker.bindPopup(`
+
+                <strong>
+                    Community Report
+                </strong>
+
+                <br><br>
+
+                <strong>
+                    Category:
+                </strong>
+
+                ${report.category}
+
+                <br><br>
+
+                <strong>
+                    Location:
+                </strong>
+
+                ${report.location}
+
+                <br><br>
+
+                <strong>
+                    Description:
+                </strong>
+
+                ${report.description}
+
+                <br><br>
+
+                <strong>
+                    Status:
+                </strong>
+
+                ${report.status}
+
+            `);
+
+        });
+
+    })
+
+    .catch(error => {
+
+        console.error(
+            "Admin report map error:",
+            error
+        );
+
+    });
+
+
+
+// =========================================
+// LOAD ADMIN INCIDENTS
+// =========================================
+
+fetch("/api/admin-incidents")
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load administrator incidents."
+            );
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(data => {
+
+        data.incidents.forEach(incident => {
+
+            if (
+                incident.latitude === null ||
+                incident.longitude === null
+            ) {
+
+                return;
+
+            }
+
+
+            const marker = L.marker(
+
+                [
+                    incident.latitude,
+                    incident.longitude
+                ],
+
+                {
+                    icon:
+                        createHazardIcon(
+                            incident.category
+                        )
+                }
+
+            ).addTo(map);
+
+
+            marker.bindPopup(`
+
+                <strong>
+                    Administrator Incident
+                </strong>
+
+                <br><br>
+
+                <strong>
+                    Category:
+                </strong>
+
+                ${incident.category}
+
+                <br><br>
+
+                <strong>
+                    Location:
+                </strong>
+
+                ${incident.location}
+
+                <br><br>
+
+                <strong>
+                    Description:
+                </strong>
+
+                ${incident.description}
+
+                <br><br>
+
+                <strong>
+                    Status:
+                </strong>
+
+                ${incident.status}
+
+            `);
+
+        });
+
+    })
+
+    .catch(error => {
+
+        console.error(
+            "Admin incident map error:",
+            error
+        );
+
+    });
+
+
+</script>
+
+
+</body>
+
+</html>

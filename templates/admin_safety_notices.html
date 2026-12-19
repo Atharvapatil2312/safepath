@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Safety Notices | SafePath Admin</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='admin.css') }}">
+
+    <style>
+        .notice-form-container,
+        .notice-table-container {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e5eaf1;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .notice-form-container {
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .notice-form-container h3,
+        .notice-table-header h3 {
+            color: #1e293b;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .notice-form-container > p,
+        .notice-table-header p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 22px;
+        }
+
+        .notice-form {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 18px;
+        }
+
+        .notice-form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notice-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .notice-form-group label {
+            margin-bottom: 7px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .notice-form-group input,
+        .notice-form-group textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #1f2937;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .notice-form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .notice-form-group input:focus,
+        .notice-form-group textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .notice-submit {
+            grid-column: 1 / -1;
+            border: none;
+            border-radius: 7px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .notice-submit:hover {
+            background: #1d4ed8;
+        }
+
+        .notice-table-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid #edf1f5;
+        }
+
+        .notice-table-header p {
+            margin-bottom: 0;
+        }
+
+        .notice-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .notice-table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        .notice-table thead {
+            background: #f8fafc;
+        }
+
+        .notice-table th {
+            padding: 15px 16px;
+            text-align: left;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            border-bottom: 1px solid #e5eaf1;
+        }
+
+        .notice-table td {
+            padding: 16px;
+            color: #475569;
+            font-size: 13px;
+            vertical-align: top;
+            border-bottom: 1px solid #edf1f5;
+            line-height: 1.5;
+        }
+
+        .notice-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .notice-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .notice-number {
+            color: #2563eb !important;
+            font-weight: 700;
+            width: 45px;
+        }
+
+        .notice-icon-cell {
+            font-size: 24px !important;
+            width: 65px;
+        }
+
+        .notice-title-cell {
+            color: #1e293b !important;
+            font-weight: 700;
+            min-width: 180px;
+        }
+
+        .notice-description-cell {
+            max-width: 350px;
+            min-width: 260px;
+            color: #64748b !important;
+        }
+
+        .notice-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .notice-action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .notice-edit-btn,
+        .notice-delete-btn,
+        .notice-save-btn,
+        .notice-cancel-btn {
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .notice-edit-btn,
+        .notice-save-btn {
+            background: #2563eb;
+        }
+
+        .notice-edit-btn:hover,
+        .notice-save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .notice-delete-btn {
+            background: #dc2626;
+        }
+
+        .notice-delete-btn:hover {
+            background: #b91c1c;
+        }
+
+        .notice-cancel-btn {
+            background: #64748b;
+        }
+
+        .notice-edit-row {
+            display: none;
+        }
+
+        .notice-edit-row.show {
+            display: table-row;
+        }
+
+        .notice-edit-form {
+            background: #f8fbff;
+        }
+
+        .notice-edit-form td {
+            padding: 20px;
+        }
+
+        .notice-edit-grid {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 15px;
+        }
+
+        .notice-edit-grid .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .notice-edit-grid label {
+            display: block;
+            margin-bottom: 6px;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .notice-edit-grid input,
+        .notice-edit-grid textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .notice-edit-grid textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .notice-edit-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .no-notices {
+            text-align: center;
+            padding: 70px 30px;
+        }
+
+        .no-notices h3 {
+            color: #1e293b;
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .no-notices p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .notice-form {
+                grid-template-columns: 1fr;
+            }
+
+            .notice-form-group.full-width,
+            .notice-submit {
+                grid-column: auto;
+            }
+
+            .notice-edit-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notice-edit-grid .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <h1>SafePath</h1>
+            <p>Administration</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('admin') }}" class="nav-item">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_map') }}" class="nav-item">
+                Safety Map
+            </a>
+
+            <a href="{{ url_for('admin_reports_page') }}" class="nav-item">
+                Reports
+            </a>
+
+            <a href="{{ url_for('admin_incidents_page') }}" class="nav-item">
+                Incidents
+            </a>
+
+            <a href="{{ url_for('admin_safety_notices_page') }}" class="nav-item active">
+                Safety Notices
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('admin_logout') }}" class="logout-link">
+                Logout
+            </a>
+        </div>
+
+    </aside>
+
+
+    <div class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Safety Notices</h2>
+                <p>Manage important safety information for SafePath users</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-circle">A</div>
+                <div>
+                    <strong>{{ admin_username }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <main class="dashboard-container">
+
+            <section class="section-heading">
+                <div>
+                    <h2>Safety Notice Management</h2>
+                    <p>Create, edit and delete safety notices displayed to users.</p>
+                </div>
+            </section>
+
+
+            <section class="notice-form-container">
+
+                <h3>Add New Safety Notice</h3>
+
+                <p>
+                    Add an important safety message that should be visible on the user Safety Notices page.
+                </p>
+
+                <form class="notice-form"
+                      method="POST"
+                      action="{{ url_for('add_safety_notice') }}">
+
+                    <div class="notice-form-group">
+                        <label for="icon">Icon</label>
+                        <input type="text"
+                               id="icon"
+                               name="icon"
+                               value="⚠️"
+                               maxlength="4">
+                    </div>
+
+                    <div class="notice-form-group">
+                        <label for="title">Notice Title</label>
+                        <input type="text"
+                               id="title"
+                               name="title"
+                               placeholder="Example: Road Safety Alert"
+                               required>
+                    </div>
+
+                    <div class="notice-form-group full-width">
+                        <label for="description">Description</label>
+                        <textarea id="description"
+                                  name="description"
+                                  placeholder="Enter the safety information for users..."
+                                  required></textarea>
+                    </div>
+
+                    <button type="submit" class="notice-submit">
+                        Add Safety Notice
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <section class="notice-table-container">
+
+                <div class="notice-table-header">
+                    <h3>Existing Safety Notices</h3>
+                    <p>Manage the notices currently stored in the SafePath system.</p>
+                </div>
+
+                {% if notices %}
+
+                <div class="notice-table-wrapper">
+
+                    <table class="notice-table">
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Icon</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        {% for notice in notices %}
+
+                            <tr>
+                                <td class="notice-number">{{ loop.index }}</td>
+                                <td class="notice-icon-cell">{{ notice.icon or '⚠️' }}</td>
+                                <td class="notice-title-cell">{{ notice.title }}</td>
+                                <td class="notice-description-cell">{{ notice.description }}</td>
+                                <td>
+                                    <span class="notice-status">
+                                        {{ notice.status or 'Active' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="notice-action-group">
+
+                                        <button type="button"
+                                                class="notice-edit-btn"
+                                                onclick="toggleNoticeEdit('{{ notice._id }}')">
+                                            Edit
+                                        </button>
+
+                                        <form method="POST"
+                                              action="{{ url_for('delete_safety_notice', notice_id=notice._id) }}"
+                                              onsubmit="return confirm('Are you sure you want to delete this safety notice?');">
+                                            <button type="submit" class="notice-delete-btn">
+                                                Delete
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr id="edit-{{ notice._id }}" class="notice-edit-row">
+                                <td colspan="6" class="notice-edit-form">
+
+                                    <form method="POST"
+                                          action="{{ url_for('edit_safety_notice', notice_id=notice._id) }}">
+
+                                        <div class="notice-edit-grid">
+
+                                            <div>
+                                                <label>Icon</label>
+                                                <input type="text"
+                                                       name="icon"
+                                                       value="{{ notice.icon or '⚠️' }}"
+                                                       maxlength="4">
+                                            </div>
+
+                                            <div>
+                                                <label>Notice Title</label>
+                                                <input type="text"
+                                                       name="title"
+                                                       value="{{ notice.title }}"
+                                                       required>
+                                            </div>
+
+                                            <div class="full-width">
+                                                <label>Description</label>
+                                                <textarea name="description"
+                                                          required>{{ notice.description }}</textarea>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="notice-edit-actions">
+                                            <button type="submit" class="notice-save-btn">
+                                                Save Changes
+                                            </button>
+
+                                            <button type="button"
+                                                    class="notice-cancel-btn"
+                                                    onclick="toggleNoticeEdit('{{ notice._id }}')">
+                                                Cancel
+                                            </button>
+                                        </div>
+
+                                    </form>
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                {% else %}
+
+                <div class="no-notices">
+                    <h3>No Safety Notices</h3>
+                    <p>Add a safety notice using the form above.</p>
+                </div>
+
+                {% endif %}
+
+            </section>
+
+        </main>
+
+
+        <footer>
+            <p>
+                SafePath © 2026
+                <span>•</span>
+                Administrator Panel
+            </p>
+        </footer>
+
+    </div>
+
+
+    <script>
+        function toggleNoticeEdit(id) {
+            const row = document.getElementById("edit-" + id);
+
+            if (!row) {
+                return;
+            }
+
+            row.classList.toggle("show");
+        }
+    </script>
+
+</body>
+
+</html>

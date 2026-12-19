@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report Incident | SafePath</title>
+
+    <!-- SafePath Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+    <style>
+        /* ==========================================
+           REPORT LOCATION SECTION
+        ========================================== */
+
+        .report-location-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .report-location-section h3 {
+            margin-bottom: 8px;
+            color: #1f2937;
+            font-size: 20px;
+        }
+
+        .report-location-help {
+            margin-bottom: 15px;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .location-button {
+            display: inline-block;
+            padding: 10px 16px;
+            margin-bottom: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .location-button:hover {
+            background: #1d4ed8;
+        }
+
+        .location-status {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        #reportMap {
+            width: 100%;
+            height: 350px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .coordinates-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .coordinate-item {
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+        }
+
+        .coordinate-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #374151;
+            font-size: 13px;
+        }
+
+        .coordinate-value {
+            color: #111827;
+            font-size: 14px;
+        }
+
+        .required-star {
+            color: #dc2626;
+        }
+
+        .location-input-note {
+            margin-top: 8px;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* ==========================================
+           SUCCESS / ERROR MESSAGES
+        ========================================== */
+
+        .report-message {
+            margin-bottom: 20px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .report-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .report-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        /* ==========================================
+           MOBILE
+        ========================================== */
+
+        @media (max-width: 600px) {
+
+            #reportMap {
+                height: 300px;
+            }
+
+            .coordinates-box {
+                grid-template-columns: 1fr;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ==========================================
+         NAVBAR
+    ========================================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+
+            <span class="logo-icon">
+                🛡️
+            </span>
+
+            SafePath
+
+        </div>
+
+
+        <nav>
+
+            <a href="{{ url_for('home') }}">
+                Home
+            </a>
+
+            <a href="{{ url_for('safety_map') }}">
+                Safety Map
+            </a>
+
+            <a href="{{ url_for('report') }}" class="active">
+                Report Incident
+            </a>
+
+            <a href="{{ url_for('safe_route') }}">
+                Safe Route
+            </a>
+
+            <a href="{{ url_for('safety_notice') }}">
+                Safety Notices
+            </a>
+
+        </nav>
+
+
+        <div class="nav-buttons">
+
+            {% if session.get('user_name') %}
+
+            <span class="welcome-user">
+                Welcome, {{ session.get('user_name') }}
+            </span>
+
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                Logout
+            </a>
+
+            {% else %}
+
+            {% endif %}
+
+        </div>
+
+    </header>
+
+
+
+    <!-- ==========================================
+         PAGE HEADER
+    ========================================== -->
+
+    <section class="report-page-header">
+
+        <div class="section-label">
+            COMMUNITY SAFETY
+        </div>
+
+        <h1>
+            Report an Incident
+        </h1>
+
+        <p>
+            Help make your community safer by reporting road and
+            environmental safety hazards.
+        </p>
+
+    </section>
+
+
+
+    <!-- ==========================================
+         REPORT PAGE
+    ========================================== -->
+
+    <main class="report-page">
+
+        <div class="report-card">
+
+            <h2>
+                Report Safety Hazard
+            </h2>
+
+            <p class="report-description">
+                Provide the details of the hazard and select its exact
+                location on the map.
+            </p>
+
+
+
+            <!-- SUCCESS MESSAGE -->
+
+            {% if message %}
+
+            <div class="report-message report-success">
+                {{ message }}
+            </div>
+
+            {% endif %}
+
+
+
+            <!-- ERROR MESSAGE -->
+
+            {% if error %}
+
+            <div class="report-message report-error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+
+
+            <!-- ==================================
+                 REPORT FORM
+            =================================== -->
+
+            <form method="POST" action="{{ url_for('report') }}" id="reportForm">
+
+
+                <!-- ==================================
+                     HAZARD CATEGORY
+                =================================== -->
+
+                <label for="category">
+
+                    Hazard Category
+
+                    <span class="required-star">
+                        *
+                    </span>
+
+                </label>
+
+
+                <select name="category" id="category" required>
+
+                    <option value="">
+                        Select hazard category
+                    </option>
+
+                    <option value="Road Hazard">
+                        🛣️ Road Hazard
+                    </option>
+
+                    <option value="Poor Lighting">
+                        💡 Poor Lighting
+                    </option>
+
+                    <option value="Waterlogging">
+                        💧 Waterlogging
+                    </option>
+
+                    <option value="Construction / Obstruction">
+                        🚧 Construction / Obstruction
+                    </option>
+
+                    <option value="Other Hazard">
+                        ⚠️ Other Hazard
+                    </option>
+
+                </select>
+
+
+
+                <!-- ==================================
+                     LOCATION / AREA
+                =================================== -->
+
+                <label for="location">
+
+                    Location / Area
+
+                    <span class="required-star">
+                        *
+                    </span>
+
+                </label>
+
+
+                <input type="text" name="location" id="location" placeholder="Enter area or road name" required>
+
+
+
+                <!-- ==================================
+                     MAP LOCATION
+                =================================== -->
+
+                <div class="report-location-section">
+
+                    <h3>
+
+                        Select Incident Location
+
+                        <span class="required-star">
+                            *
+                        </span>
+
+                    </h3>
+
+
+                    <p class="report-location-help">
+
+                        Click anywhere on the map to select the location
+                        of the incident. You can also drag the marker
+                        to adjust the exact position.
+
+                    </p>
+
+
+
+                    <!-- CURRENT LOCATION BUTTON -->
+
+                    <button type="button" class="location-button" id="currentLocationBtn">
+
+                        📍 Use My Current Location
+
+                    </button>
+
+
+
+                    <!-- LOCATION STATUS -->
+
+                    <div class="location-status" id="locationStatus">
+
+                        No location selected. Please click on the map
+                        or use your current location.
+
+                    </div>
+
+
+
+                    <!-- MAP -->
+
+                    <div id="reportMap"></div>
+
+
+
+                    <!-- COORDINATES -->
+
+                    <div class="coordinates-box">
+
+                        <div class="coordinate-item">
+
+                            <strong>
+                                Latitude
+                            </strong>
+
+                            <span class="coordinate-value" id="latitudeDisplay">
+
+                                Not selected
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="coordinate-item">
+
+                            <strong>
+                                Longitude
+                            </strong>
+
+                            <span class="coordinate-value" id="longitudeDisplay">
+
+                                Not selected
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <p class="location-input-note">
+
+                        The coordinates will be saved with your incident
+                        report and used to display the hazard on the
+                        SafePath map.
+
+                    </p>
+
+
+
+                    <!-- HIDDEN COORDINATE FIELDS -->
+
+                    <input type="hidden" name="latitude" id="latitude">
+
+                    <input type="hidden" name="longitude" id="longitude">
+
+                </div>
+
+
+
+                <!-- ==================================
+                     DESCRIPTION
+                =================================== -->
+
+                <label for="description">
+
+                    Description
+
+                    <span class="required-star">
+                        *
+                    </span>
+
+                </label>
+
+
+                <textarea name="description" id="description" rows="5"
+                    placeholder="Describe the safety hazard in detail..." required></textarea>
+
+
+
+                <!-- ==================================
+                     SUBMIT BUTTON
+                =================================== -->
+
+                <button type="submit" class="report-submit" id="submitReport">
+
+                    Submit Report
+
+                </button>
+
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+
+    <!-- ==========================================
+         FOOTER
+    ========================================== -->
+
+    <footer>
+
+        <div class="footer-content">
+
+            <div class="footer-logo">
+
+                <span class="logo-icon">
+                    🛡️
+                </span>
+
+                SafePath
+
+            </div>
+
+
+            <div class="footer-links">
+
+                <a href="{{ url_for('home') }}">
+                    Home
+                </a>
+
+                <a href="{{ url_for('safety_map') }}">
+                    Safety Map
+                </a>
+
+                <a href="{{ url_for('report') }}">
+                    Report Incident
+                </a>
+
+                <a href="{{ url_for('safe_route') }}">
+                    Safe Route
+                </a>
+
+                <a href="{{ url_for('safety_notice') }}">
+                    Safety Notices
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="copyright">
+
+            © 2026 SafePath. Community Safety Platform.
+
+        </div>
+
+    </footer>
+
+
+
+    <!-- ==========================================
+         LEAFLET JS
+    ========================================== -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="">
+    </script>
+
+
+
+    <script>
+
+        // ==========================================
+        // DEFAULT LOCATION
+        // Dombivli East
+        // ==========================================
+
+        const defaultLatitude = 19.2183;
+        const defaultLongitude = 73.0867;
+
+
+
+        // ==========================================
+        // CREATE MAP
+        // ==========================================
+
+        const reportMap = L.map("reportMap").setView(
+            [defaultLatitude, defaultLongitude],
+            14
+        );
+
+
+
+        // ==========================================
+        // OPENSTREETMAP
+        // ==========================================
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(reportMap);
+
+
+
+        // ==========================================
+        // VARIABLES
+        // ==========================================
+
+        let selectedMarker = null;
+
+
+        const latitudeInput =
+            document.getElementById("latitude");
+
+        const longitudeInput =
+            document.getElementById("longitude");
+
+        const latitudeDisplay =
+            document.getElementById("latitudeDisplay");
+
+        const longitudeDisplay =
+            document.getElementById("longitudeDisplay");
+
+        const locationStatus =
+            document.getElementById("locationStatus");
+
+        const currentLocationBtn =
+            document.getElementById("currentLocationBtn");
+
+        const reportForm =
+            document.getElementById("reportForm");
+
+
+
+        // ==========================================
+        // SELECT INCIDENT LOCATION
+        // ==========================================
+
+        function selectLocation(latitude, longitude) {
+
+            latitude = Number(latitude);
+            longitude = Number(longitude);
+
+
+            // Remove old marker
+
+            if (selectedMarker) {
+
+                reportMap.removeLayer(
+                    selectedMarker
+                );
+
+            }
+
+
+            // Create draggable marker
+
+            selectedMarker = L.marker(
+                [latitude, longitude],
+                {
+                    draggable: true
+                }
+            ).addTo(reportMap);
+
+
+            // Popup
+
+            selectedMarker.bindPopup(
+                "Incident Location"
+            ).openPopup();
+
+
+            // Store coordinates
+
+            latitudeInput.value =
+                latitude.toFixed(6);
+
+            longitudeInput.value =
+                longitude.toFixed(6);
+
+
+            // Display coordinates
+
+            latitudeDisplay.textContent =
+                latitude.toFixed(6);
+
+            longitudeDisplay.textContent =
+                longitude.toFixed(6);
+
+
+            // Update status
+
+            locationStatus.textContent =
+                "Incident location selected successfully.";
+
+            locationStatus.style.color =
+                "#15803d";
+
+
+            // Center map
+
+            reportMap.setView(
+                [latitude, longitude],
+                16
+            );
+
+
+            // Marker drag event
+
+            selectedMarker.on(
+                "dragend",
+                function () {
+
+                    const position =
+                        selectedMarker.getLatLng();
+
+                    updateCoordinates(
+                        position.lat,
+                        position.lng
+                    );
+
+                }
+            );
+
+        }
+
+
+
+        // ==========================================
+        // UPDATE COORDINATES
+        // ==========================================
+
+        function updateCoordinates(
+            latitude,
+            longitude
+        ) {
+
+            latitudeInput.value =
+                Number(latitude).toFixed(6);
+
+            longitudeInput.value =
+                Number(longitude).toFixed(6);
+
+
+            latitudeDisplay.textContent =
+                Number(latitude).toFixed(6);
+
+            longitudeDisplay.textContent =
+                Number(longitude).toFixed(6);
+
+
+            locationStatus.textContent =
+                "Incident location updated.";
+
+            locationStatus.style.color =
+                "#15803d";
+
+        }
+
+
+
+        // ==========================================
+        // CLICK ANYWHERE ON MAP
+        // ==========================================
+
+        reportMap.on(
+            "click",
+            function (event) {
+
+                selectLocation(
+                    event.latlng.lat,
+                    event.latlng.lng
+                );
+
+            }
+        );
+
+
+
+        // ==========================================
+        // USE CURRENT LOCATION
+        // ==========================================
+
+        currentLocationBtn.addEventListener(
+            "click",
+            function () {
+
+                if (!navigator.geolocation) {
+
+                    locationStatus.textContent =
+                        "Geolocation is not supported by your browser.";
+
+                    locationStatus.style.color =
+                        "#dc2626";
+
+                    return;
+
+                }
+
+
+                locationStatus.textContent =
+                    "Getting your current location...";
+
+                locationStatus.style.color =
+                    "#2563eb";
+
+
+                navigator.geolocation.getCurrentPosition(
+
+                    function (position) {
+
+                        const latitude =
+                            position.coords.latitude;
+
+                        const longitude =
+                            position.coords.longitude;
+
+
+                        selectLocation(
+                            latitude,
+                            longitude
+                        );
+
+                    },
+
+
+                    function () {
+
+                        locationStatus.textContent =
+                            "Unable to get your current location. Please select the location manually on the map.";
+
+                        locationStatus.style.color =
+                            "#dc2626";
+
+                    },
+
+
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+
+                );
+
+            }
+        );
+
+
+
+        // ==========================================
+        // FORM VALIDATION
+        // ==========================================
+
+        reportForm.addEventListener(
+            "submit",
+            function (event) {
+
+                const latitude =
+                    latitudeInput.value.trim();
+
+                const longitude =
+                    longitudeInput.value.trim();
+
+
+                // Location is required
+
+                if (
+                    latitude === "" ||
+                    longitude === ""
+                ) {
+
+                    event.preventDefault();
+
+
+                    locationStatus.textContent =
+                        "Please select the incident location on the map before submitting the report.";
+
+                    locationStatus.style.color =
+                        "#dc2626";
+
+
+                    document
+                        .getElementById("reportMap")
+                        .scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+
+                    return;
+
+                }
+
+
+                // Validate coordinate values
+
+                const lat =
+                    Number(latitude);
+
+                const lon =
+                    Number(longitude);
+
+
+                if (
+                    lat < -90 ||
+                    lat > 90 ||
+                    lon < -180 ||
+                    lon > 180
+                ) {
+
+                    event.preventDefault();
+
+
+                    locationStatus.textContent =
+                        "Invalid location coordinates. Please select the location again.";
+
+                    locationStatus.style.color =
+                        "#dc2626";
+
+                }
+
+            }
+        );
+
+
+
+        // ==========================================
+        // FIX LEAFLET MAP SIZE
+        // ==========================================
+
+        setTimeout(
+            function () {
+
+                reportMap.invalidateSize();
+
+            },
+            200
+        );
+
+    </script>
+
+
+</body>
+
+</html>

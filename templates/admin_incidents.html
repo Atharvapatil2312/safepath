@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Incident Management | SafePath</title>
+
+
+    <!-- Admin CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='admin.css') }}">
+
+
+    <!-- Leaflet CSS -->
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+
+    <style>
+
+
+        /* =========================================
+           INCIDENT MAP SECTION
+        ========================================= */
+
+        .incident-location-map-container {
+
+            grid-column: 1 / -1 !important;
+
+            width: 100% !important;
+
+            margin-top: 20px;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .incident-location-map-container h4 {
+
+            margin: 0 0 8px 0;
+
+            font-size: 18px;
+
+            color: #1f2937;
+
+        }
+
+
+        .incident-location-map-container p {
+
+            margin: 0 0 15px 0;
+
+            color: #64748b;
+
+            font-size: 14px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =========================================
+           MAP
+        ========================================= */
+
+        #incidentMap {
+
+            width: 100% !important;
+
+            height: 450px !important;
+
+            min-height: 450px;
+
+            display: block;
+
+            position: relative;
+
+            border: 1px solid #d1d9e2;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            background: #e5e7eb;
+
+        }
+
+
+        /* =========================================
+           LEAFLET MAP CONTAINER
+        ========================================= */
+
+        #incidentMap.leaflet-container {
+
+            width: 100% !important;
+
+            height: 450px !important;
+
+        }
+
+
+        /* =========================================
+           ZOOM BUTTONS
+        ========================================= */
+
+        #incidentMap .leaflet-control-zoom {
+
+            display: block !important;
+
+            visibility: visible !important;
+
+            opacity: 1 !important;
+
+            margin-top: 12px;
+
+            margin-left: 12px;
+
+        }
+
+
+        #incidentMap .leaflet-control-zoom a {
+
+            width: 36px !important;
+
+            height: 36px !important;
+
+            line-height: 36px !important;
+
+            font-size: 22px !important;
+
+            display: block !important;
+
+            text-align: center;
+
+            background: #ffffff !important;
+
+            color: #1f2937 !important;
+
+            text-decoration: none;
+
+        }
+
+
+        #incidentMap .leaflet-control-zoom a:hover {
+
+            background: #f1f5f9 !important;
+
+        }
+
+
+        /* =========================================
+           MAP INFORMATION
+        ========================================= */
+
+        .map-coordinate-message {
+
+            margin-top: 10px;
+
+            padding: 12px 15px;
+
+            background: #f4f8fc;
+
+            border-left: 4px solid #2563eb;
+
+            border-radius: 5px;
+
+            color: #374151;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .selected-location-marker {
+
+            font-weight: 600;
+
+        }
+
+
+        /* =========================================
+           FORCE FORM FULL WIDTH FOR MAP
+        ========================================= */
+
+        .incident-form .incident-location-map-container {
+
+            grid-column: 1 / -1 !important;
+
+        }
+
+
+        /* =========================================
+           MOBILE
+        ========================================= */
+
+        @media (max-width: 768px) {
+
+            .incident-location-map-container {
+
+                grid-column: 1 / -1 !important;
+
+            }
+
+
+            #incidentMap {
+
+                height: 350px !important;
+
+                min-height: 350px;
+
+            }
+
+
+            #incidentMap.leaflet-container {
+
+                height: 350px !important;
+
+            }
+
+        }
+
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     SIDEBAR
+========================================= -->
+
+<aside class="sidebar">
+
+
+    <div class="sidebar-logo">
+
+        <h1>SafePath</h1>
+
+        <p>
+            Administration
+        </p>
+
+    </div>
+
+
+    <nav class="sidebar-nav">
+
+
+        <!-- Dashboard -->
+
+        <a href="{{ url_for('admin') }}"
+           class="nav-item">
+
+            Dashboard
+
+        </a>
+
+
+        <!-- Safety Map -->
+
+        <a href="{{ url_for('admin_map') }}"
+           class="nav-item">
+
+            Safety Map
+
+        </a>
+
+
+        <!-- Reports -->
+
+        <a href="{{ url_for('admin_reports_page') }}"
+           class="nav-item">
+
+            Reports
+
+        </a>
+
+
+        <!-- Incidents -->
+
+        <a href="{{ url_for('admin_incidents_page') }}"
+           class="nav-item active">
+
+            Incidents
+
+        </a>
+
+
+        <!-- Safety Notices -->
+
+        <a href="{{ url_for('admin_safety_notices_page') }}"
+           class="nav-item">
+
+            Safety Notices
+
+        </a>
+
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="logout-link">
+
+            Logout
+
+        </a>
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
+<div class="main-content">
+
+
+    <!-- =====================================
+         TOP BAR
+    ====================================== -->
+
+    <header class="topbar">
+
+
+        <div>
+
+            <h2>
+                Incident Management
+            </h2>
+
+            <p>
+                Add, edit and delete administrator incidents
+            </p>
+
+        </div>
+
+
+        <div class="admin-profile">
+
+
+            <div class="profile-circle">
+                A
+            </div>
+
+
+            <div>
+
+                <strong>
+                    {{ admin_username }}
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+
+    <!-- =====================================
+         MAIN
+    ====================================== -->
+
+    <main class="dashboard-container">
+
+
+        <!-- =================================
+             PAGE HEADING
+        ================================== -->
+
+        <section class="section-heading">
+
+            <div>
+
+                <h2>
+                    Manage Safety Incidents
+                </h2>
+
+                <p>
+                    Create incidents directly from the administrator
+                    panel and display them on the SafePath maps.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             ADD INCIDENT
+        ================================== -->
+
+        <section class="incident-form-container">
+
+
+            <h3>
+                Add New Incident
+            </h3>
+
+
+            <p>
+                Enter the incident information and select the
+                incident location on the map.
+            </p>
+
+
+
+            <form method="POST"
+                  action="{{ url_for('add_incident') }}"
+                  class="incident-form">
+
+
+                <!-- =================================
+                     CATEGORY
+                ================================== -->
+
+                <div class="incident-form-group">
+
+                    <label for="category">
+                        Incident Category
+                    </label>
+
+
+                    <select id="category"
+                            name="category"
+                            required>
+
+                        <option value="">
+                            Select category
+                        </option>
+
+                        <option value="Road Hazard">
+                            Road Hazard
+                        </option>
+
+                        <option value="Poor Lighting">
+                            Poor Lighting
+                        </option>
+
+                        <option value="Flood / Waterlogging">
+                            Flood / Waterlogging
+                        </option>
+
+                        <option value="Construction">
+                            Construction
+                        </option>
+
+                        <option value="Pothole">
+                            Pothole
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <!-- =================================
+                     LOCATION
+                ================================== -->
+
+                <div class="incident-form-group">
+
+                    <label for="location">
+                        Location
+                    </label>
+
+
+                    <input type="text"
+                           id="location"
+                           name="location"
+                           placeholder="Enter incident location"
+                           required>
+
+                </div>
+
+
+
+                <!-- =================================
+                     MAP
+                ================================== -->
+
+                <div class="incident-location-map-container">
+
+
+                    <h4>
+                        Select Incident Location
+                    </h4>
+
+
+                    <p>
+                        Click on the exact location of the incident
+                        on the map. The latitude and longitude will
+                        be filled automatically.
+                    </p>
+
+
+                    <div id="incidentMap"></div>
+
+
+                    <div class="map-coordinate-message">
+
+                        <span class="selected-location-marker">
+                            Location Selection:
+                        </span>
+
+                        Click on the map to select the incident
+                        location.
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================
+                     LATITUDE
+                ================================== -->
+
+                <div class="incident-form-group">
+
+                    <label for="latitude">
+                        Latitude
+                    </label>
+
+
+                    <input type="number"
+                           id="latitude"
+                           name="latitude"
+                           step="any"
+                           min="-90"
+                           max="90"
+                           placeholder="Example: 19.2183"
+                           required>
+
+                </div>
+
+
+
+                <!-- =================================
+                     LONGITUDE
+                ================================== -->
+
+                <div class="incident-form-group">
+
+                    <label for="longitude">
+                        Longitude
+                    </label>
+
+
+                    <input type="number"
+                           id="longitude"
+                           name="longitude"
+                           step="any"
+                           min="-180"
+                           max="180"
+                           placeholder="Example: 73.0867"
+                           required>
+
+                </div>
+
+
+
+                <!-- =================================
+                     DESCRIPTION
+                ================================== -->
+
+                <div class="incident-form-group full-width">
+
+                    <label for="description">
+                        Description
+                    </label>
+
+
+                    <textarea id="description"
+                              name="description"
+                              placeholder="Describe the safety incident..."
+                              required></textarea>
+
+                </div>
+
+
+
+                <!-- =================================
+                     SUBMIT
+                ================================== -->
+
+                <button type="submit"
+                        class="incident-submit">
+
+                    + Add Incident
+
+                </button>
+
+
+            </form>
+
+
+        </section>
+
+
+
+        <!-- =================================
+             EXISTING INCIDENTS
+        ================================== -->
+
+        <section class="incidents-container">
+
+
+            <div class="incidents-header">
+
+                <h3>
+                    Existing Incidents
+                </h3>
+
+                <p>
+                    Manage incidents currently displayed
+                    on the SafePath maps.
+                </p>
+
+            </div>
+
+
+
+            {% if incidents %}
+
+
+            <div class="incidents-table-wrapper">
+
+
+                <table class="incidents-table">
+
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                Category
+                            </th>
+
+                            <th>
+                                Location
+                            </th>
+
+                            <th>
+                                Description
+                            </th>
+
+                            <th>
+                                Coordinates
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                    {% for incident in incidents %}
+
+
+                        <tr>
+
+
+                            <td class="incident-number">
+
+                                {{ loop.index }}
+
+                            </td>
+
+
+                            <td>
+
+                                <strong>
+                                    {{ incident.get("category", "N/A") }}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+
+                                {{ incident.get("location", "N/A") }}
+
+                            </td>
+
+
+                            <td class="incident-description">
+
+                                {{ incident.get("description", "N/A") }}
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="coordinates">
+
+                                    {{ incident.get("latitude", "") }},
+                                    {{ incident.get("longitude", "") }}
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+                                <span class="incident-active-status">
+
+                                    Active
+
+                                </span>
+
+                            </td>
+
+
+                            <td>
+
+
+                                <div class="incident-action-group">
+
+
+                                    <!-- EDIT -->
+
+                                    <button type="button"
+                                            class="edit-incident-btn"
+                                            data-incident-id="{{ incident['_id'] }}"
+                                            onclick="toggleEdit(this.dataset.incidentId)">
+
+                                        Edit
+
+                                    </button>
+
+
+
+                                    <!-- DELETE -->
+
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                              'delete_incident',
+                                              incident_id=incident['_id']
+                                          ) }}"
+                                          onsubmit="return confirm('Are you sure you want to delete this incident?');">
+
+
+                                        <button type="submit"
+                                                class="delete-incident-btn">
+
+                                            Delete
+
+                                        </button>
+
+
+                                    </form>
+
+
+                                </div>
+
+
+                            </td>
+
+
+                        </tr>
+
+
+
+                        <!-- =================================
+                             EDIT FORM
+                        ================================== -->
+
+                        <tr id="edit-{{ incident['_id'] }}"
+                            class="edit-form-row">
+
+
+                            <td colspan="7">
+
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'edit_incident',
+                                          incident_id=incident['_id']
+                                      ) }}"
+                                      class="edit-incident-form">
+
+
+                                    <div class="edit-grid">
+
+
+                                        <!-- CATEGORY -->
+
+                                        <div>
+
+                                            <label>
+                                                Category
+                                            </label>
+
+                                            <input type="text"
+                                                   name="category"
+                                                   value="{{ incident.get('category', '') }}"
+                                                   required>
+
+                                        </div>
+
+
+
+                                        <!-- LOCATION -->
+
+                                        <div>
+
+                                            <label>
+                                                Location
+                                            </label>
+
+                                            <input type="text"
+                                                   name="location"
+                                                   value="{{ incident.get('location', '') }}"
+                                                   required>
+
+                                        </div>
+
+
+
+                                        <!-- LATITUDE -->
+
+                                        <div>
+
+                                            <label>
+                                                Latitude
+                                            </label>
+
+                                            <input type="number"
+                                                   name="latitude"
+                                                   step="any"
+                                                   min="-90"
+                                                   max="90"
+                                                   value="{{ incident.get('latitude', '') }}"
+                                                   required>
+
+                                        </div>
+
+
+
+                                        <!-- LONGITUDE -->
+
+                                        <div>
+
+                                            <label>
+                                                Longitude
+                                            </label>
+
+                                            <input type="number"
+                                                   name="longitude"
+                                                   step="any"
+                                                   min="-180"
+                                                   max="180"
+                                                   value="{{ incident.get('longitude', '') }}"
+                                                   required>
+
+                                        </div>
+
+
+
+                                        <!-- DESCRIPTION -->
+
+                                        <div class="full-width">
+
+                                            <label>
+                                                Description
+                                            </label>
+
+                                            <textarea name="description"
+                                                      required>{{ incident.get('description', '') }}</textarea>
+
+                                        </div>
+
+
+                                    </div>
+
+
+
+                                    <div class="edit-actions">
+
+
+                                        <button type="submit"
+                                                class="save-edit-btn">
+
+                                            Save Changes
+
+                                        </button>
+
+
+                                        <button type="button"
+                                                class="cancel-edit-btn"
+                                                data-incident-id="{{ incident['_id'] }}"
+                                                onclick="toggleEdit(this.dataset.incidentId)">
+
+                                            Cancel
+
+                                        </button>
+
+
+                                    </div>
+
+
+                                </form>
+
+
+                            </td>
+
+
+                        </tr>
+
+
+                    {% endfor %}
+
+
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+            {% else %}
+
+
+            <div class="no-incidents">
+
+                <h3>
+                    No Incidents Found
+                </h3>
+
+                <p>
+                    No administrator incidents have been added yet.
+                </p>
+
+            </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer>
+
+        <p>
+
+            SafePath © 2026
+
+            <span>•</span>
+
+            Administrator Panel
+
+        </p>
+
+    </footer>
+
+
+</div>
+
+
+
+<!-- =========================================
+     LEAFLET JS
+========================================= -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+
+<script>
+
+
+    // =========================================
+    // DEFAULT DOMBIVLI EAST LOCATION
+    // =========================================
+
+    const defaultLatitude = 19.2183;
+
+    const defaultLongitude = 73.0867;
+
+
+
+    // =========================================
+    // CREATE MAP
+    // =========================================
+
+    const incidentMap = L.map(
+        "incidentMap",
+        {
+            zoomControl: true
+        }
+    ).setView(
+        [
+            defaultLatitude,
+            defaultLongitude
+        ],
+        14
+    );
+
+
+
+    // =========================================
+    // OPEN STREET MAP
+    // =========================================
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+
+            maxZoom: 19,
+
+            minZoom: 10,
+
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+
+        }
+    ).addTo(incidentMap);
+
+
+
+    // =========================================
+    // MARKER
+    // =========================================
+
+    let incidentMarker = null;
+
+
+
+    // =========================================
+    // CLICK MAP
+    // =========================================
+
+    incidentMap.on(
+        "click",
+        function(event) {
+
+
+            const latitude =
+                event.latlng.lat;
+
+
+            const longitude =
+                event.latlng.lng;
+
+
+
+            const formattedLatitude =
+                latitude.toFixed(6);
+
+
+            const formattedLongitude =
+                longitude.toFixed(6);
+
+
+
+            // ---------------------------------
+            // FILL LATITUDE
+            // ---------------------------------
+
+            document.getElementById(
+                "latitude"
+            ).value =
+                formattedLatitude;
+
+
+
+            // ---------------------------------
+            // FILL LONGITUDE
+            // ---------------------------------
+
+            document.getElementById(
+                "longitude"
+            ).value =
+                formattedLongitude;
+
+
+
+            // ---------------------------------
+            // REMOVE OLD MARKER
+            // ---------------------------------
+
+            if (incidentMarker !== null) {
+
+                incidentMap.removeLayer(
+                    incidentMarker
+                );
+
+            }
+
+
+
+            // ---------------------------------
+            // ADD MARKER
+            // ---------------------------------
+
+            incidentMarker =
+                L.marker(
+                    [
+                        latitude,
+                        longitude
+                    ]
+                ).addTo(
+                    incidentMap
+                );
+
+
+
+            // ---------------------------------
+            // POPUP
+            // ---------------------------------
+
+            incidentMarker.bindPopup(
+
+                "<strong>Selected Incident Location</strong>" +
+
+                "<br>" +
+
+                "Latitude: " +
+                formattedLatitude +
+
+                "<br>" +
+
+                "Longitude: " +
+                formattedLongitude
+
+            ).openPopup();
+
+
+        }
+    );
+
+
+
+    // =========================================
+    // MANUAL COORDINATE UPDATE
+    // =========================================
+
+    function updateMarkerFromInputs() {
+
+
+        const latitude =
+            parseFloat(
+                document.getElementById(
+                    "latitude"
+                ).value
+            );
+
+
+        const longitude =
+            parseFloat(
+                document.getElementById(
+                    "longitude"
+                ).value
+            );
+
+
+
+        if (
+            Number.isNaN(latitude) ||
+            Number.isNaN(longitude)
+        ) {
+
+            return;
+
+        }
+
+
+
+        if (
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+
+            return;
+
+        }
+
+
+
+        // ---------------------------------
+        // REMOVE OLD MARKER
+        // ---------------------------------
+
+        if (incidentMarker !== null) {
+
+            incidentMap.removeLayer(
+                incidentMarker
+            );
+
+        }
+
+
+
+        // ---------------------------------
+        // CREATE MARKER
+        // ---------------------------------
+
+        incidentMarker =
+            L.marker(
+                [
+                    latitude,
+                    longitude
+                ]
+            ).addTo(
+                incidentMap
+            );
+
+
+
+        // ---------------------------------
+        // MOVE MAP
+        // ---------------------------------
+
+        incidentMap.setView(
+            [
+                latitude,
+                longitude
+            ],
+            16
+        );
+
+
+
+        // ---------------------------------
+        // POPUP
+        // ---------------------------------
+
+        incidentMarker.bindPopup(
+
+            "<strong>Incident Location</strong>" +
+
+            "<br>" +
+
+            "Latitude: " +
+            latitude +
+
+            "<br>" +
+
+            "Longitude: " +
+            longitude
+
+        ).openPopup();
+
+
+    }
+
+
+
+    // =========================================
+    // LATITUDE CHANGE
+    // =========================================
+
+    document.getElementById(
+        "latitude"
+    ).addEventListener(
+        "change",
+        updateMarkerFromInputs
+    );
+
+
+
+    // =========================================
+    // LONGITUDE CHANGE
+    // =========================================
+
+    document.getElementById(
+        "longitude"
+    ).addEventListener(
+        "change",
+        updateMarkerFromInputs
+    );
+
+
+
+    // =========================================
+    // FIX LEAFLET MAP SIZE
+    // =========================================
+
+    window.addEventListener(
+        "load",
+        function() {
+
+            setTimeout(
+                function() {
+
+                    incidentMap.invalidateSize();
+
+                },
+                500
+            );
+
+        }
+    );
+
+
+
+    // =========================================
+    // EDIT INCIDENT
+    // =========================================
+
+    function toggleEdit(id) {
+
+
+        const row =
+            document.getElementById(
+                "edit-" + id
+            );
+
+
+        if (!row) {
+
+            return;
+
+        }
+
+
+        row.classList.toggle(
+            "show"
+        );
+
+    }
+
+
+</script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | SafePath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='admin.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     SIDEBAR
+========================================= -->
+
+<aside class="sidebar">
+
+
+    <div class="sidebar-logo">
+
+        <h1>SafePath</h1>
+
+        <p>Administration</p>
+
+    </div>
+
+
+    <nav class="sidebar-nav">
+
+
+        <a href="{{ url_for('admin') }}"
+           class="nav-item active">
+
+            Dashboard
+
+        </a>
+
+
+        <a href="{{ url_for('admin_map') }}"
+           class="nav-item">
+
+            Safety Map
+
+        </a>
+
+
+        <a href="{{ url_for('admin_reports_page') }}"
+           class="nav-item">
+
+            Reports
+
+        </a>
+
+
+        <a href="{{ url_for('admin_incidents_page') }}"
+           class="nav-item">
+
+            Incidents
+
+        </a>
+
+
+        <a href="{{ url_for('admin_safety_notices_page') }}"
+           class="nav-item">
+
+            Safety Notices
+
+        </a>
+
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="logout-link">
+
+            Logout
+
+        </a>
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
+<div class="main-content">
+
+
+    <header class="topbar">
+
+
+        <div>
+
+            <h2>Dashboard</h2>
+
+            <p>
+                SafePath administration overview
+            </p>
+
+        </div>
+
+
+        <div class="admin-profile">
+
+
+            <div class="profile-circle">
+                A
+            </div>
+
+
+            <div>
+
+                <strong>
+                    {{ admin_username }}
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+
+    <main class="dashboard-container">
+
+
+        <section class="welcome-card">
+
+
+            <div>
+
+                <h1>
+                    Welcome to SafePath Admin Panel
+                </h1>
+
+                <p>
+                    Monitor reports, manage safety incidents
+                    and maintain important safety information.
+                </p>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================
+             STATISTICS
+        ================================== -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <div class="stat-info">
+
+                    <p>
+                        Total Reports
+                    </p>
+
+                    <h3>
+                        {{ total_reports }}
+                    </h3>
+
+                </div>
+
+                <div class="stat-label">
+                    All submitted reports
+                </div>
+
+            </div>
+
+
+
+            <div class="stat-card pending">
+
+                <div class="stat-info">
+
+                    <p>
+                        Pending Reports
+                    </p>
+
+                    <h3>
+                        {{ pending_reports }}
+                    </h3>
+
+                </div>
+
+                <div class="stat-label">
+                    Awaiting review
+                </div>
+
+            </div>
+
+
+
+            <div class="stat-card approved">
+
+                <div class="stat-info">
+
+                    <p>
+                        Approved Reports
+                    </p>
+
+                    <h3>
+                        {{ approved_reports }}
+                    </h3>
+
+                </div>
+
+                <div class="stat-label">
+                    Visible on map
+                </div>
+
+            </div>
+
+
+
+            <div class="stat-card rejected">
+
+                <div class="stat-info">
+
+                    <p>
+                        Rejected Reports
+                    </p>
+
+                    <h3>
+                        {{ rejected_reports }}
+                    </h3>
+
+                </div>
+
+                <div class="stat-label">
+                    Not published
+                </div>
+
+            </div>
+
+
+
+            <div class="stat-card notices">
+
+                <div class="stat-info">
+
+                    <p>
+                        Safety Notices
+                    </p>
+
+                    <h3>
+                        {{ total_notices }}
+                    </h3>
+
+                </div>
+
+                <div class="stat-label">
+                    Active information
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================
+             MANAGEMENT
+        ================================== -->
+
+        <section class="section-heading">
+
+            <div>
+
+                <h2>
+                    Management
+                </h2>
+
+                <p>
+                    Quickly access SafePath management tools.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="management-grid">
+
+
+            <!-- REPORT MANAGEMENT -->
+
+            <div class="management-card">
+
+                <div class="card-number">
+                    01
+                </div>
+
+                <h3>
+                    Report Management
+                </h3>
+
+                <p>
+                    Review user-submitted safety reports
+                    and manage their approval status.
+                </p>
+
+                <a href="{{ url_for('admin_reports_page') }}"
+                   class="card-button">
+
+                    Manage Reports →
+
+                </a>
+
+            </div>
+
+
+
+            <!-- INCIDENT MANAGEMENT -->
+
+            <div class="management-card">
+
+                <div class="card-number">
+                    02
+                </div>
+
+                <h3>
+                    Incident Management
+                </h3>
+
+                <p>
+                    Add, edit and delete safety incidents
+                    directly from the administrator panel.
+                </p>
+
+                <a href="{{ url_for('admin_incidents_page') }}"
+                   class="card-button">
+
+                    Manage Incidents →
+
+                </a>
+
+            </div>
+
+
+
+            <!-- SAFETY NOTICES -->
+
+            <div class="management-card">
+
+                <div class="card-number">
+                    03
+                </div>
+
+                <h3>
+                    Safety Notices
+                </h3>
+
+                <p>
+                    Create and manage important safety
+                    notices for SafePath users.
+                </p>
+
+                <a href="{{ url_for('admin_safety_notices_page') }}"
+                   class="card-button">
+
+                    Manage Notices →
+
+                </a>
+
+            </div>
+
+
+
+            <!-- SAFETY MAP -->
+
+            <div class="management-card">
+
+                <div class="card-number">
+                    04
+                </div>
+
+                <h3>
+                    Safety Map
+                </h3>
+
+                <p>
+                    View approved reports and administrator
+                    incidents on the safety map.
+                </p>
+
+                <a href="{{ url_for('admin_map') }}"
+                   class="card-button">
+
+                    Open Admin Map →
+
+                </a>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- =================================
+             SYSTEM OVERVIEW
+        ================================== -->
+
+        <section class="activity-section">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        System Overview
+                    </h2>
+
+                    <p>
+                        Current SafePath administration status.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="activity-box">
+
+
+                <div class="activity-row">
+
+                    <div class="activity-dot pending-dot"></div>
+
+                    <div>
+
+                        <strong>
+                            Pending Reports
+                        </strong>
+
+                        <p>
+                            {{ pending_reports }}
+                            report(s) waiting for review.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="activity-row">
+
+                    <div class="activity-dot approved-dot"></div>
+
+                    <div>
+
+                        <strong>
+                            Approved Reports
+                        </strong>
+
+                        <p>
+                            {{ approved_reports }}
+                            approved report(s) available.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="activity-row">
+
+                    <div class="activity-dot notice-dot"></div>
+
+                    <div>
+
+                        <strong>
+                            Safety Notices
+                        </strong>
+
+                        <p>
+                            {{ total_notices }}
+                            safety notice(s) currently stored.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <footer>
+
+        <p>
+
+            SafePath © 2026
+
+            <span>•</span>
+
+            Administrator Panel
+
+        </p>
+
+    </footer>
+
+
+</div>
+
+
+</body>
+
+</html>

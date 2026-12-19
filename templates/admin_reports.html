@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Report Management | SafePath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='admin.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     SIDEBAR
+========================================= -->
+
+<aside class="sidebar">
+
+
+    <div class="sidebar-logo">
+
+        <h1>SafePath</h1>
+
+        <p>Administration</p>
+
+    </div>
+
+
+    <nav class="sidebar-nav">
+
+
+        <!-- Dashboard -->
+
+        <a href="{{ url_for('admin') }}"
+           class="nav-item">
+
+            Dashboard
+
+        </a>
+
+
+        <!-- Safety Map -->
+
+        <a href="{{ url_for('admin_map') }}"
+           class="nav-item">
+
+            Safety Map
+
+        </a>
+
+
+        <!-- Reports -->
+
+        <a href="{{ url_for('admin_reports_page') }}"
+           class="nav-item active">
+
+            Reports
+
+        </a>
+
+
+        <!-- Incidents -->
+
+        <a href="{{ url_for('admin_incidents_page') }}"
+           class="nav-item">
+
+            Incidents
+
+        </a>
+
+
+        <!-- Safety Notices -->
+
+        <a href="{{ url_for('admin_safety_notices_page') }}"
+           class="nav-item">
+
+            Safety Notices
+
+        </a>
+
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="logout-link">
+
+            Logout
+
+        </a>
+
+    </div>
+
+
+</aside>
+
+
+
+<!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
+<div class="main-content">
+
+
+    <!-- =====================================
+         TOP BAR
+    ====================================== -->
+
+    <header class="topbar">
+
+
+        <div>
+
+            <h2>Report Management</h2>
+
+            <p>
+                Review and manage community safety reports
+            </p>
+
+        </div>
+
+
+        <div class="admin-profile">
+
+
+            <div class="profile-circle">
+                A
+            </div>
+
+
+            <div>
+
+                <strong>
+                    {{ admin_username }}
+                </strong>
+
+                <small>
+                    Administrator
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+
+    <!-- =====================================
+         REPORT MANAGEMENT CONTENT
+    ====================================== -->
+
+    <main class="dashboard-container">
+
+
+        <!-- Page Header -->
+
+        <section class="section-heading">
+
+            <div>
+
+                <h2>
+                    Submitted Safety Reports
+                </h2>
+
+                <p>
+                    Review reports submitted by SafePath users
+                    and approve, reject, or remove them from the Safety Map.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             REPORTS TABLE
+        ================================== -->
+
+        <section class="reports-container">
+
+
+            {% if reports %}
+
+
+            <div class="reports-table-wrapper">
+
+
+                <table class="reports-table">
+
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                #
+                            </th>
+
+                            <th>
+                                Category
+                            </th>
+
+                            <th>
+                                Location
+                            </th>
+
+                            <th>
+                                Description
+                            </th>
+
+                            <th>
+                                Submitted By
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                        {% for report in reports %}
+
+
+                        <tr>
+
+
+                            <!-- Number -->
+
+                            <td class="report-number">
+
+                                {{ loop.index }}
+
+                            </td>
+
+
+                            <!-- Category -->
+
+                            <td>
+
+                                <strong>
+                                    {{ report.get("category", "N/A") }}
+                                </strong>
+
+                            </td>
+
+
+                            <!-- Location -->
+
+                            <td>
+
+                                {{ report.get("location", "N/A") }}
+
+                                <small class="coordinates">
+
+                                    {% if report.get("latitude") is not none
+                                          and report.get("longitude") is not none %}
+
+                                        {{ report.get("latitude") }},
+                                        {{ report.get("longitude") }}
+
+                                    {% endif %}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- Description -->
+
+                            <td class="description-cell">
+
+                                {{ report.get("description", "N/A") }}
+
+                            </td>
+
+
+                            <!-- Submitted By -->
+
+                            <td>
+
+                                <strong>
+                                    {{ report.get("name", "N/A") }}
+                                </strong>
+
+                                <small class="report-email">
+
+                                    {{ report.get("email", "") }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- Status -->
+
+                            <td>
+
+                                {% if report.get("status") == "Pending" %}
+
+                                    <span class="report-status pending-status">
+                                        Pending
+                                    </span>
+
+                                {% elif report.get("status") == "Approved" %}
+
+                                    <span class="report-status approved-status">
+                                        Approved
+                                    </span>
+
+                                {% elif report.get("status") == "Rejected" %}
+
+                                    <span class="report-status rejected-status">
+                                        Rejected
+                                    </span>
+
+                                {% elif report.get("status") == "Removed" %}
+
+                                    <span class="report-status removed-status">
+                                        Removed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="report-status">
+                                        {{ report.get("status", "Unknown") }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- Action -->
+
+                            <td>
+
+                                {% if report.get("status") == "Pending" %}
+
+
+                                    <div class="report-actions">
+
+
+                                        <!-- APPROVE -->
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'approve_report',
+                                                  report_id=report['_id']
+                                              ) }}">
+
+                                            <button type="submit"
+                                                    class="approve-btn">
+
+                                                Approve
+
+                                            </button>
+
+                                        </form>
+
+
+                                        <!-- REJECT -->
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'reject_report',
+                                                  report_id=report['_id']
+                                              ) }}">
+
+                                            <button type="submit"
+                                                    class="reject-btn">
+
+                                                Reject
+
+                                            </button>
+
+                                        </form>
+
+
+                                    </div>
+
+
+                                {% elif report.get("status") == "Approved" %}
+
+
+                                    <div class="report-actions">
+
+
+                                        <!-- REMOVE FROM MAP -->
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'remove_report',
+                                                  report_id=report['_id']
+                                              ) }}">
+
+                                            <button type="submit"
+                                                    class="remove-report-btn">
+
+                                                Remove from Map
+
+                                            </button>
+
+                                        </form>
+
+
+                                    </div>
+
+
+                                {% elif report.get("status") == "Removed" %}
+
+                                    <span class="action-removed">
+                                        Removed from Map
+                                    </span>
+
+
+                                {% else %}
+
+                                    <span class="action-completed">
+                                        Reviewed
+                                    </span>
+
+                                {% endif %}
+
+
+                            </td>
+
+
+                        </tr>
+
+
+                        {% endfor %}
+
+
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+            {% else %}
+
+
+            <!-- NO REPORTS -->
+
+            <div class="no-reports">
+
+                <h3>
+                    No Reports Found
+                </h3>
+
+                <p>
+                    There are currently no reports submitted
+                    by SafePath users.
+                </p>
+
+            </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =====================================
+         FOOTER
+===================================== -->
+
+    <footer>
+
+        <p>
+
+            SafePath © 2026
+
+            <span>•</span>
+
+            Administrator Panel
+
+        </p>
+
+    </footer>
+
+
+</div>
+
+
+</body>
+
+</html>

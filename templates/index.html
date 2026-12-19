@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SafePath | Making Every Journey Safer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+
+<!-- =====================================================
+     NAVBAR
+====================================================== -->
+
+<header class="navbar">
+
+    <div class="logo">
+
+        <span class="logo-icon">
+            🛡️
+        </span>
+
+        <span>
+            SafePath
+        </span>
+
+    </div>
+
+
+    <nav>
+
+        <a href="/" class="active">
+            Home
+        </a>
+
+        <a href="/map">
+            Safety Map
+        </a>
+
+        <a href="/route">
+            Safe Route
+        </a>
+
+        <a href="/report">
+            Report
+        </a>
+
+        <a href="/safety-notice">
+            Notices
+        </a>
+
+    </nav>
+
+
+    <div class="nav-buttons">
+
+        <span class="welcome-user">
+            Welcome, {{ name }}
+        </span>
+
+        <a href="/logout" class="logout-btn">
+            Logout
+        </a>
+
+    </div>
+
+</header>
+
+
+
+<!-- =====================================================
+     HOME HERO
+====================================================== -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+
+        <!-- HERO LABEL -->
+
+        <div class="hero-label-home">
+
+            <span class="hero-location-icon">
+                📍
+            </span>
+
+            <span class="hero-label-line"></span>
+
+            <span>
+                COMMUNITY SAFETY PLATFORM
+            </span>
+
+        </div>
+
+
+        <!-- HERO TITLE -->
+
+        <h1>
+            Making Every Journey Safer
+        </h1>
+
+
+        <!-- HERO DESCRIPTION -->
+
+        <p>
+            Stay informed about local safety hazards,
+            report incidents, and find safer routes
+            with SafePath.
+        </p>
+
+
+        <!-- HERO BUTTONS -->
+
+        <div class="hero-buttons">
+
+            <a href="/map"
+               class="primary-btn hero-primary-btn">
+
+                <span class="hero-btn-icon">
+                    🗺️
+                </span>
+
+                Explore Safety Map
+
+            </a>
+
+
+            <a href="/route"
+               class="secondary-btn hero-secondary-btn">
+
+                <span class="hero-btn-icon">
+                    🛣️
+                </span>
+
+                Find Safe Route
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         HERO IMAGE
+    ================================================== -->
+
+    <div class="hero-visual">
+
+        <img
+            src="{{ url_for('static', filename='safepath-hero-map.png') }}"
+            alt="SafePath safer route map"
+            class="hero-map-image"
+        >
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     NEARBY DANGER ALERTS
+====================================================== -->
+
+<section class="nearby-alert-section">
+
+    <div class="nearby-alert-container">
+
+        <div class="nearby-alert-heading">
+
+            <div class="section-label">
+                NEARBY DANGER ALERTS
+            </div>
+
+            <h2>
+                Check Your Surroundings
+            </h2>
+
+            <p>
+                Allow SafePath to access your location
+                and check for reported safety hazards nearby.
+            </p>
+
+        </div>
+
+
+        <div class="nearby-alert-card">
+
+
+            <!-- ALERT HEADER -->
+
+            <div class="nearby-alert-card-header">
+
+                <div class="nearby-alert-icon">
+                    🚨
+                </div>
+
+                <div>
+
+                    <h3>
+                        Nearby Safety Check
+                    </h3>
+
+                    <p id="nearby-alert-status">
+                        Click the button to check for nearby hazards.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- LOCATION BUTTON -->
+
+            <div class="nearby-alert-buttons">
+
+                <button
+                    type="button"
+                    id="check-nearby-btn"
+                    class="nearby-check-btn">
+
+                    📍 Check Nearby Dangers
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="enable-notifications-btn"
+                    class="nearby-check-btn">
+
+                    🔔 Enable Safety Notifications
+
+                </button>
+
+            </div>
+
+            <!-- ALERT RESULTS -->
+
+            <div
+                id="nearby-alert-results"
+                class="nearby-alert-results">
+
+                <div class="nearby-empty-state">
+
+                    <span>
+                        📍
+                    </span>
+
+                    <p>
+                        Your location is not being checked yet.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     FEATURES SECTION
+====================================================== -->
+
+<section class="features-section">
+
+    <div class="section-heading">
+
+        <div class="section-label">
+            SAFEPATH FEATURES
+        </div>
+
+        <h2>
+            Stay Safe. Stay Informed.
+        </h2>
+
+        <p>
+            Be aware of local hazards, report safety problems,
+            and plan safer journeys with SafePath.
+        </p>
+
+    </div>
+
+
+
+    <div class="feature-grid">
+
+
+        <!-- SAFETY MAP -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon map-feature-icon">
+                🗺️
+            </div>
+
+            <h3>
+                Safety Map
+            </h3>
+
+            <p>
+                View reported safety hazards and incidents
+                around your area.
+            </p>
+
+            <a href="/map">
+                View Map →
+            </a>
+
+        </div>
+
+
+
+        <!-- SAFE ROUTE -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon route-feature-icon">
+                🛣️
+            </div>
+
+            <h3>
+                Safe Route
+            </h3>
+
+            <p>
+                Select your starting point and destination
+                to find a safer route.
+            </p>
+
+            <a href="/route">
+                Find Route →
+            </a>
+
+        </div>
+
+
+
+        <!-- REPORT INCIDENT -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon report-feature-icon">
+                🚨
+            </div>
+
+            <h3>
+                Report Incident
+            </h3>
+
+            <p>
+                Report road hazards and other safety problems
+                in your community.
+            </p>
+
+            <a href="/report">
+                Report Now →
+            </a>
+
+        </div>
+
+
+
+        <!-- SAFETY NOTICES -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon notice-feature-icon">
+                📢
+            </div>
+
+            <h3>
+                Safety Notices
+            </h3>
+
+            <p>
+                Stay updated with important community safety
+                announcements.
+            </p>
+
+            <a href="/safety-notice">
+                View Notices →
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     FOOTER
+====================================================== -->
+
+<footer>
+
+    <div class="footer-content">
+
+
+        <!-- FOOTER BRAND -->
+
+        <div>
+
+            <div class="footer-logo">
+                🛡️ SafePath
+            </div>
+
+            <p>
+                Making Every Journey Safer
+            </p>
+
+        </div>
+
+
+        <!-- FOOTER LINKS -->
+
+        <div class="footer-links">
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/map">
+                Safety Map
+            </a>
+
+            <a href="/route">
+                Safe Route
+            </a>
+
+            <a href="/report">
+                Report Incident
+            </a>
+
+            <a href="/safety-notice">
+                Safety Notices
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="copyright">
+
+        © 2026 SafePath. Community Safety Platform.
+
+    </div>
+
+</footer>
+
+
+
+<!-- =====================================================
+     NEARBY DANGER ALERT JAVASCRIPT
+====================================================== -->
+
+<script>
+
+    /*
+       Nearby hazard distance limit.
+
+       Hazards within 500 metres of the user
+       will be shown as nearby dangers.
+    */
+
+    const NEARBY_DISTANCE_METERS = 500;
+
+
+    const checkNearbyButton =
+        document.getElementById("check-nearby-btn");
+
+    const nearbyStatus =
+        document.getElementById("nearby-alert-status");
+
+    const nearbyResults =
+        document.getElementById("nearby-alert-results");
+
+
+    /*
+       Calculate distance between two geographical
+       points using the Haversine formula.
+    */
+
+    function calculateDistance(
+        lat1,
+        lon1,
+        lat2,
+        lon2
+    ) {
+
+        const earthRadius = 6371000;
+
+        const lat1Rad =
+            lat1 * Math.PI / 180;
+
+        const lat2Rad =
+            lat2 * Math.PI / 180;
+
+        const deltaLat =
+            (lat2 - lat1) * Math.PI / 180;
+
+        const deltaLon =
+            (lon2 - lon1) * Math.PI / 180;
+
+
+        const a =
+            Math.sin(deltaLat / 2) *
+            Math.sin(deltaLat / 2) +
+
+            Math.cos(lat1Rad) *
+            Math.cos(lat2Rad) *
+
+            Math.sin(deltaLon / 2) *
+            Math.sin(deltaLon / 2);
+
+
+        const c =
+            2 *
+            Math.atan2(
+                Math.sqrt(a),
+                Math.sqrt(1 - a)
+            );
+
+
+        return earthRadius * c;
+    }
+
+
+
+    /*
+       Convert metres into a readable distance.
+    */
+
+    function formatDistance(distance) {
+
+        if (distance < 1000) {
+
+            return Math.round(distance) + " m";
+
+        }
+
+        return (
+            (distance / 1000).toFixed(1) +
+            " km"
+        );
+    }
+
+
+
+    /*
+       Create a nearby hazard item.
+    */
+
+    function createHazardItem(hazard) {
+
+        const item =
+            document.createElement("div");
+
+        item.className =
+            "nearby-hazard-item";
+
+
+        const icon =
+            hazard.source === "Admin Incident"
+                ? "🔴"
+                : "🟠";
+
+
+        item.innerHTML = `
+
+            <div class="nearby-hazard-icon">
+                ${icon}
+            </div>
+
+            <div class="nearby-hazard-info">
+
+                <h4>
+                    ${hazard.category || "Safety Hazard"}
+                </h4>
+
+                <p>
+                    ${hazard.location || "Nearby location"}
+                </p>
+
+                <span>
+                    ${formatDistance(hazard.distance)}
+                    away
+                </span>
+
+            </div>
+
+        `;
+
+
+        return item;
+    }
+
+
+
+    /*
+       Get nearby hazards from both existing APIs.
+    */
+
+    async function checkNearbyDangers(
+        userLatitude,
+        userLongitude
+    ) {
+
+        nearbyStatus.textContent =
+            "Checking reported hazards near your location...";
+
+
+        nearbyResults.innerHTML = `
+
+            <div class="nearby-loading">
+                <span>🔄</span>
+                Checking nearby safety information...
+            </div>
+
+        `;
+
+
+        try {
+
+            const [
+                reportsResponse,
+                incidentsResponse
+            ] = await Promise.all([
+
+                fetch("/api/user-reports"),
+
+                fetch("/api/user-incidents")
+
+            ]);
+
+
+            if (
+                !reportsResponse.ok ||
+                !incidentsResponse.ok
+            ) {
+
+                throw new Error(
+                    "Unable to load nearby hazards."
+                );
+
+            }
+
+
+            const reportsData =
+                await reportsResponse.json();
+
+            const incidentsData =
+                await incidentsResponse.json();
+
+
+            const reports =
+                reportsData.reports || [];
+
+            const incidents =
+                incidentsData.incidents || [];
+
+
+            const nearbyHazards = [];
+
+
+            /*
+               Approved user reports.
+            */
+
+            reports.forEach(report => {
+
+                if (
+                    report.latitude === undefined ||
+                    report.longitude === undefined
+                ) {
+                    return;
+                }
+
+
+                const distance =
+                    calculateDistance(
+                        userLatitude,
+                        userLongitude,
+                        Number(report.latitude),
+                        Number(report.longitude)
+                    );
+
+
+                if (
+                    distance <=
+                    NEARBY_DISTANCE_METERS
+                ) {
+
+                    nearbyHazards.push({
+
+                        category:
+                            report.category ||
+                            "Safety Hazard",
+
+                        location:
+                            report.location ||
+                            "Nearby location",
+
+                        distance:
+                            distance,
+
+                        source:
+                            "User Report"
+
+                    });
+
+                }
+
+            });
+
+
+
+            /*
+               Active admin incidents.
+            */
+
+            incidents.forEach(incident => {
+
+                if (
+                    incident.latitude === undefined ||
+                    incident.longitude === undefined
+                ) {
+                    return;
+                }
+
+
+                const distance =
+                    calculateDistance(
+                        userLatitude,
+                        userLongitude,
+                        Number(incident.latitude),
+                        Number(incident.longitude)
+                    );
+
+
+                if (
+                    distance <=
+                    NEARBY_DISTANCE_METERS
+                ) {
+
+                    nearbyHazards.push({
+
+                        category:
+                            incident.category ||
+                            "Safety Incident",
+
+                        location:
+                            incident.location ||
+                            "Nearby location",
+
+                        distance:
+                            distance,
+
+                        source:
+                            "Admin Incident"
+
+                    });
+
+                }
+
+            });
+
+
+
+            /*
+               Show nearest hazards first.
+            */
+
+            nearbyHazards.sort(
+                (a, b) =>
+                    a.distance - b.distance
+            );
+
+
+
+            /*
+               No nearby hazards.
+            */
+
+            if (
+                nearbyHazards.length === 0
+            ) {
+
+                nearbyStatus.textContent =
+                    "No reported dangers were found within 500 metres of your location.";
+
+
+                nearbyResults.innerHTML = `
+
+                    <div class="nearby-safe-state">
+
+                        <div class="nearby-safe-icon">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <h4>
+                                No Nearby Dangers Detected
+                            </h4>
+
+                            <p>
+                                No approved reports or active
+                                incidents were found within
+                                500 metres of your current location.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+                return;
+
+            }
+
+
+
+            /*
+               Nearby hazards were found.
+            */
+
+            nearbyStatus.textContent =
+                nearbyHazards.length +
+                " nearby safety hazard" +
+                (
+                    nearbyHazards.length === 1
+                        ? ""
+                        : "s"
+                ) +
+                " detected within 500 metres.";
+
+
+            nearbyResults.innerHTML = "";
+
+
+            const heading =
+                document.createElement("div");
+
+            heading.className =
+                "nearby-results-heading";
+
+            heading.textContent =
+                "Nearby Hazards";
+
+
+            nearbyResults.appendChild(
+                heading
+            );
+
+
+            nearbyHazards.forEach(
+                hazard => {
+
+                    nearbyResults.appendChild(
+                        createHazardItem(hazard)
+                    );
+
+                }
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Nearby danger alert error:",
+                error
+            );
+
+
+            nearbyStatus.textContent =
+                "Unable to check nearby hazards.";
+
+
+            nearbyResults.innerHTML = `
+
+                <div class="nearby-error-state">
+
+                    <div class="nearby-error-icon">
+                        !
+                    </div>
+
+                    <div>
+
+                        <h4>
+                            Safety Check Unavailable
+                        </h4>
+
+                        <p>
+                            We could not load nearby
+                            safety information. Please
+                            try again.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+    }
+
+
+
+    /*
+       Ask the browser for the user's location.
+    */
+
+    function requestNearbyLocation() {
+
+        if (
+            !navigator.geolocation
+        ) {
+
+            nearbyStatus.textContent =
+                "Location services are not supported by this browser.";
+
+            nearbyResults.innerHTML = `
+
+                <div class="nearby-error-state">
+
+                    <div class="nearby-error-icon">
+                        !
+                    </div>
+
+                    <div>
+
+                        <h4>
+                            Location Not Supported
+                        </h4>
+
+                        <p>
+                            Please use a browser that
+                            supports location services.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        checkNearbyButton.disabled =
+            true;
+
+        checkNearbyButton.textContent =
+            "📍 Checking Location...";
+
+
+        nearbyStatus.textContent =
+            "Getting your current location...";
+
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                const latitude =
+                    position.coords.latitude;
+
+                const longitude =
+                    position.coords.longitude;
+
+
+                checkNearbyDangers(
+                    latitude,
+                    longitude
+                );
+
+
+                checkNearbyButton.disabled =
+                    false;
+
+                checkNearbyButton.textContent =
+                    "🔄 Check Again";
+
+            },
+
+
+            function(error) {
+
+                console.error(
+                    "Location error:",
+                    error
+                );
+
+
+                checkNearbyButton.disabled =
+                    false;
+
+                checkNearbyButton.textContent =
+                    "📍 Check Nearby Dangers";
+
+
+                if (
+                    error.code ===
+                    error.PERMISSION_DENIED
+                ) {
+
+                    nearbyStatus.textContent =
+                        "Location permission was not allowed.";
+
+
+                    nearbyResults.innerHTML = `
+
+                        <div class="nearby-error-state">
+
+                            <div class="nearby-error-icon">
+                                📍
+                            </div>
+
+                            <div>
+
+                                <h4>
+                                    Location Permission Required
+                                </h4>
+
+                                <p>
+                                    Allow location access in
+                                    your browser to check for
+                                    nearby safety hazards.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+
+                else {
+
+                    nearbyStatus.textContent =
+                        "Unable to determine your location.";
+
+
+                    nearbyResults.innerHTML = `
+
+                        <div class="nearby-error-state">
+
+                            <div class="nearby-error-icon">
+                                !
+                            </div>
+
+                            <div>
+
+                                <h4>
+                                    Location Unavailable
+                                </h4>
+
+                                <p>
+                                    Please check your device
+                                    location settings and try again.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }
+
+            },
+
+            {
+
+                enableHighAccuracy: true,
+
+                timeout: 10000,
+
+                maximumAge: 30000
+
+            }
+
+        );
+
+    }
+
+
+
+
+
+    /*
+       Register the Service Worker and prepare
+       browser push notifications.
+    */
+
+    const enableNotificationsButton =
+        document.getElementById("enable-notifications-btn");
+
+
+    function urlBase64ToUint8Array(base64String) {
+
+        const padding = "=".repeat(
+            (4 - base64String.length % 4) % 4
+        );
+
+        const base64 =
+            (base64String + padding)
+                .replace(/-/g, "+")
+                .replace(/_/g, "/");
+
+        const rawData =
+            window.atob(base64);
+
+        return Uint8Array.from(
+            [...rawData].map(
+                character => character.charCodeAt(0)
+            )
+        );
+    }
+
+
+    async function registerNotificationServiceWorker() {
+
+        if (!("serviceWorker" in navigator)) {
+            return null;
+        }
+
+        return await navigator.serviceWorker.register(
+            "/static/service-worker.js"
+        );
+    }
+
+
+    async function enableSafetyNotifications() {
+
+        if (
+            !("Notification" in window) ||
+            !("serviceWorker" in navigator) ||
+            !("PushManager" in window)
+        ) {
+
+            nearbyStatus.textContent =
+                "Browser notifications are not supported on this device.";
+
+            return;
+        }
+
+        enableNotificationsButton.disabled = true;
+        enableNotificationsButton.textContent =
+            "🔔 Enabling Notifications...";
+
+        try {
+
+            const permission =
+                await Notification.requestPermission();
+
+            if (permission !== "granted") {
+                nearbyStatus.textContent =
+                    "Notification permission was not allowed.";
+
+                enableNotificationsButton.disabled = false;
+                enableNotificationsButton.textContent =
+                    "🔔 Enable Safety Notifications";
+                return;
+            }
+
+            const keyResponse =
+                await fetch("/api/notification-public-key");
+
+            if (!keyResponse.ok) {
+                throw new Error(
+                    "Notification service is not configured on the server."
+                );
+            }
+
+            const keyData =
+                await keyResponse.json();
+
+            const registration =
+                await registerNotificationServiceWorker();
+
+            const subscription =
+                await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey:
+                        urlBase64ToUint8Array(
+                            keyData.publicKey
+                        )
+                });
+
+            nearbyStatus.textContent =
+                "Getting your location for nearby safety notifications...";
+
+            navigator.geolocation.getCurrentPosition(
+
+                async function(position) {
+
+                    try {
+
+                        const response = await fetch(
+                            "/api/notification-subscribe",
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+                                body: JSON.stringify({
+                                    subscription:
+                                        subscription.toJSON(),
+                                    latitude:
+                                        position.coords.latitude,
+                                    longitude:
+                                        position.coords.longitude
+                                })
+                            }
+                        );
+
+                        if (!response.ok) {
+                            throw new Error(
+                                "Unable to save notification subscription."
+                            );
+                        }
+
+                        nearbyStatus.textContent =
+                            "Safety notifications are enabled. You will be alerted about new nearby hazards.";
+
+                        enableNotificationsButton.disabled = false;
+                        enableNotificationsButton.textContent =
+                            "🔔 Notifications Enabled";
+
+                    }
+
+                    catch (subscribeError) {
+
+                        console.error(
+                            "Notification subscribe error:",
+                            subscribeError
+                        );
+
+                        nearbyStatus.textContent =
+                            subscribeError.message ||
+                            "Unable to save notification subscription.";
+
+                        enableNotificationsButton.disabled = false;
+                        enableNotificationsButton.textContent =
+                            "🔔 Enable Safety Notifications";
+
+                    }
+
+                },
+
+                function() {
+                    nearbyStatus.textContent =
+                        "Location permission is required to enable nearby safety notifications.";
+
+                    enableNotificationsButton.disabled = false;
+                    enableNotificationsButton.textContent =
+                        "🔔 Enable Safety Notifications";
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 30000
+                }
+            );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Notification setup error:",
+                error
+            );
+
+            nearbyStatus.textContent =
+                error.message ||
+                "Unable to enable safety notifications.";
+
+            enableNotificationsButton.disabled = false;
+            enableNotificationsButton.textContent =
+                "🔔 Enable Safety Notifications";
+        }
+    }
+
+
+    enableNotificationsButton.addEventListener(
+        "click",
+        enableSafetyNotifications
+    );
+
+
+    /*
+       Button click.
+    */
+
+    checkNearbyButton.addEventListener(
+        "click",
+        requestNearbyLocation
+    );
+
+</script>
+
+
+</body>
+</html>

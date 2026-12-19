@@ -1,0 +1,1322 @@
+/* =========================================
+   SafePath Admin CSS
+   Login + Dashboard + Admin Map
+   + Report Management
+   + Incident Management
+========================================= */
+
+
+/* =========================================
+   GLOBAL
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f8fc;
+    color: #1f2937;
+}
+
+
+/* =========================================
+   ADMIN LOGIN
+========================================= */
+
+.admin-login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.admin-login-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.admin-login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.admin-login-header h1 {
+    color: #2563eb;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.admin-login-header h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.admin-login-header p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   LOGIN FORM
+========================================= */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 15px;
+    outline: none;
+    background: #ffffff;
+    transition: 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.admin-login-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.admin-login-btn:hover {
+    background: #1d4ed8;
+}
+
+
+/* =========================================
+   LOGIN ERROR
+========================================= */
+
+.admin-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 10px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+
+/* =========================================
+   BACK HOME
+========================================= */
+
+.back-home {
+    text-align: center;
+    margin-top: 22px;
+}
+
+.back-home a {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.back-home a:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   ADMIN SIDEBAR
+========================================= */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 245px;
+    height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #e5eaf1;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+}
+
+.sidebar-logo {
+    padding: 30px 25px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.sidebar-logo h1 {
+    color: #2563eb;
+    font-size: 28px;
+}
+
+.sidebar-logo p {
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+
+/* =========================================
+   SIDEBAR NAVIGATION
+========================================= */
+
+.sidebar-nav {
+    padding: 25px 15px;
+}
+
+.nav-item {
+    display: block;
+    padding: 13px 15px;
+    margin-bottom: 7px;
+    border-radius: 7px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.nav-item:hover {
+    background: #f1f6ff;
+    color: #2563eb;
+}
+
+.nav-item.active {
+    background: #eaf2ff;
+    color: #2563eb;
+    border-left: 3px solid #2563eb;
+}
+
+
+/* =========================================
+   SIDEBAR LOGOUT
+========================================= */
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 20px 15px;
+    border-top: 1px solid #edf1f5;
+}
+
+.logout-link {
+    display: block;
+    text-align: center;
+    padding: 11px;
+    border-radius: 7px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.logout-link:hover {
+    background: #fff1f2;
+    color: #dc2626;
+}
+
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.main-content {
+    margin-left: 245px;
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   TOP BAR
+========================================= */
+
+.topbar {
+    height: 85px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5eaf1;
+    padding: 0 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.topbar h2 {
+    font-size: 22px;
+    margin-bottom: 4px;
+}
+
+.topbar p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   ADMIN PROFILE
+========================================= */
+
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.profile-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.admin-profile strong {
+    display: block;
+    font-size: 14px;
+}
+
+.admin-profile small {
+    display: block;
+    margin-top: 3px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+
+/* =========================================
+   DASHBOARD CONTAINER
+========================================= */
+
+.dashboard-container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 35px;
+}
+
+
+/* =========================================
+   WELCOME CARD
+========================================= */
+
+.welcome-card {
+    background: #2563eb;
+    border-radius: 10px;
+    padding: 30px 32px;
+    color: #ffffff;
+    margin-bottom: 25px;
+}
+
+.welcome-card h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.welcome-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.9;
+}
+
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+    margin-bottom: 38px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+    padding: 20px;
+    min-height: 135px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    transition: 0.2s;
+}
+
+.stat-card:hover {
+    border-color: #bfdbfe;
+    transform: translateY(-1px);
+}
+
+.stat-info p {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-info h3 {
+    margin-top: 12px;
+    color: #1e293b;
+    font-size: 30px;
+}
+
+.stat-label {
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+
+/* =========================================
+   STATUS TOP BORDERS
+========================================= */
+
+.stat-card.pending {
+    border-top: 3px solid #f59e0b;
+}
+
+.stat-card.approved {
+    border-top: 3px solid #16a34a;
+}
+
+.stat-card.rejected {
+    border-top: 3px solid #dc2626;
+}
+
+.stat-card.notices {
+    border-top: 3px solid #2563eb;
+}
+
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   MANAGEMENT CARDS
+========================================= */
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+}
+
+.management-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+    padding: 23px;
+    min-height: 230px;
+    transition: 0.2s;
+}
+
+.management-card:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.06);
+}
+
+.card-number {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.management-card h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.management-card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 65px;
+}
+
+.card-button {
+    display: inline-block;
+    margin-top: 18px;
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card-button:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   ACTIVITY SECTION
+========================================= */
+
+.activity-section {
+    margin-bottom: 30px;
+}
+
+.activity-box {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+}
+
+.activity-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 20px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.activity-row:last-child {
+    border-bottom: none;
+}
+
+.activity-row strong {
+    font-size: 14px;
+}
+
+.activity-row p {
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.activity-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.pending-dot {
+    background: #f59e0b;
+}
+
+.approved-dot {
+    background: #16a34a;
+}
+
+.notice-dot {
+    background: #2563eb;
+}
+
+
+/* =========================================
+   ADMIN SAFETY MAP
+========================================= */
+
+.admin-map-container {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+#adminMap {
+    width: 100%;
+    height: 600px;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   LEAFLET MAP FIX
+========================================= */
+
+.leaflet-container {
+    font-family: Arial, sans-serif;
+    background: #e5e7eb;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+footer span {
+    margin: 0 5px;
+}
+
+
+/* =========================================
+   ADMIN REPORT MANAGEMENT
+========================================= */
+
+.reports-container {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.reports-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 25px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.reports-header h3 {
+    font-size: 17px;
+    color: #1e293b;
+    margin-bottom: 5px;
+}
+
+.reports-header p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.reports-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.reports-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.reports-table thead {
+    background: #f8fafc;
+}
+
+.reports-table th {
+    padding: 15px 16px;
+    text-align: left;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.reports-table td {
+    padding: 16px;
+    color: #475569;
+    font-size: 13px;
+    vertical-align: top;
+    border-bottom: 1px solid #edf1f5;
+    line-height: 1.5;
+}
+
+.reports-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.reports-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.report-number {
+    color: #2563eb !important;
+    font-weight: 700;
+    width: 45px;
+}
+
+.description-cell {
+    max-width: 280px;
+    min-width: 220px;
+    color: #64748b !important;
+}
+
+.coordinates {
+    display: block;
+    margin-top: 5px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.report-email {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 11px;
+    word-break: break-word;
+}
+
+.report-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pending-status {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.approved-status {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.rejected-status {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.removed-status {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.report-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.report-actions form {
+    margin: 0;
+}
+
+.approve-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.approve-btn:hover {
+    background: #15803d;
+}
+
+.reject-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.reject-btn:hover {
+    background: #b91c1c;
+}
+
+.remove-report-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.remove-report-btn:hover {
+    background: #b91c1c;
+}
+
+.action-completed {
+    display: inline-block;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.action-removed {
+    display: inline-block;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 10px;
+    background: #f1f5f9;
+    border-radius: 6px;
+}
+
+.no-reports {
+    text-align: center;
+    padding: 70px 30px;
+    background: #ffffff;
+}
+
+.no-reports h3 {
+    color: #1e293b;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.no-reports p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   INCIDENT MANAGEMENT
+========================================= */
+
+.incident-form-container {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+.incident-form-container h3 {
+    color: #1e293b;
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.incident-form-container > p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.incident-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.incident-form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.incident-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.incident-form-group label {
+    margin-bottom: 7px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.incident-form-group input,
+.incident-form-group select,
+.incident-form-group textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.incident-form-group textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.incident-form-group input:focus,
+.incident-form-group select:focus,
+.incident-form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.incident-submit {
+    grid-column: 1 / -1;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.incident-submit:hover {
+    background: #1d4ed8;
+}
+
+
+/* =========================================
+   INCIDENT TABLE
+========================================= */
+
+.incidents-container {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.incidents-header {
+    padding: 22px 25px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.incidents-header h3 {
+    color: #1e293b;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.incidents-header p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.incidents-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.incidents-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.incidents-table thead {
+    background: #f8fafc;
+}
+
+.incidents-table th {
+    padding: 15px 16px;
+    text-align: left;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.incidents-table td {
+    padding: 16px;
+    color: #475569;
+    font-size: 13px;
+    vertical-align: top;
+    border-bottom: 1px solid #edf1f5;
+    line-height: 1.5;
+}
+
+.incidents-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.incidents-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.incident-number {
+    color: #2563eb !important;
+    font-weight: 700;
+    width: 45px;
+}
+
+.incident-description {
+    max-width: 260px;
+    color: #64748b !important;
+}
+
+.incident-active-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.incident-action-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.edit-incident-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.edit-incident-btn:hover {
+    background: #1d4ed8;
+}
+
+.delete-incident-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.delete-incident-btn:hover {
+    background: #b91c1c;
+}
+
+.edit-form-row {
+    display: none;
+}
+
+.edit-form-row.show {
+    display: table-row;
+}
+
+.edit-incident-form {
+    background: #f8fbff;
+}
+
+.edit-incident-form td {
+    padding: 20px;
+}
+
+.edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.edit-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+.edit-grid label {
+    display: block;
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.edit-grid input,
+.edit-grid textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    outline: none;
+}
+
+.edit-grid textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.edit-grid input:focus,
+.edit-grid textarea:focus {
+    border-color: #2563eb;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.save-edit-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancel-edit-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    background: #64748b;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.no-incidents {
+    text-align: center;
+    padding: 70px 30px;
+}
+
+.no-incidents h3 {
+    color: #1e293b;
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.no-incidents p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .management-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+/* =========================================
+   MOBILE DASHBOARD
+========================================= */
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar-logo {
+        padding: 20px;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+    }
+
+    .nav-item {
+        white-space: nowrap;
+        margin-right: 5px;
+        margin-bottom: 0;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .topbar {
+        height: auto;
+        padding: 20px;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .dashboard-container {
+        padding: 20px;
+    }
+
+    .welcome-card {
+        padding: 25px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .management-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #adminMap {
+        height: 450px;
+    }
+
+    .reports-container {
+        border-radius: 8px;
+    }
+
+    .reports-table {
+        min-width: 1050px;
+    }
+
+    .reports-table th,
+    .reports-table td {
+        padding: 12px;
+    }
+
+    .report-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .approve-btn,
+    .reject-btn,
+    .remove-report-btn {
+        width: 100%;
+    }
+
+    /* INCIDENT MANAGEMENT MOBILE */
+
+    .incident-form {
+        grid-template-columns: 1fr;
+    }
+
+    .incident-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .incident-submit {
+        grid-column: auto;
+    }
+
+    .incidents-table {
+        min-width: 1050px;
+    }
+
+    .edit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-grid .full-width {
+        grid-column: auto;
+    }
+
+}
+
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 450px) {
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-profile {
+        display: none;
+    }
+
+}
+
+
+/* =========================================
+   ADMIN LOGIN MOBILE
+========================================= */
+
+@media (max-width: 500px) {
+
+    .admin-login-card {
+        padding: 28px 22px;
+    }
+
+    .admin-login-header h1 {
+        font-size: 28px;
+    }
+
+    .admin-login-header h2 {
+        font-size: 21px;
+    }
+
+}

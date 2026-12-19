@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Email | SafePath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='otp.css') }}">
+</head>
+
+<body>
+
+    <div class="otp-container">
+
+        <div class="otp-card">
+
+            <div class="otp-logo">🛡️</div>
+
+            <h1 class="otp-brand">SafePath</h1>
+
+            <p class="otp-tagline">
+                Making Every Journey Safer
+            </p>
+
+            <h2>Verify Your Email</h2>
+
+            <p class="otp-description">
+                Enter the 6-digit OTP sent to your email address.
+            </p>
+
+            {% if error %}
+                <div class="otp-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="/verify-otp">
+
+                <input
+                    type="text"
+                    name="otp"
+                    class="otp-input"
+                    placeholder="000000"
+                    maxlength="6"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    required
+                >
+
+                <button type="submit" class="otp-button">
+                    Verify OTP
+                </button>
+
+            </form>
+
+            <p class="otp-note">
+                The OTP is valid for a limited time.
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

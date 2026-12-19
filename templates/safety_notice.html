@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Safety Notices | SafePath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='safety_notice.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <div class="nav-logo">
+            🛡️ SafePath
+        </div>
+
+        <div class="nav-links">
+
+            <a href="/">Home</a>
+
+            <a href="/map">Safety Map</a>
+
+            <a href="/route">Safe Route</a>
+
+            <a href="/report">Report Incident</a>
+
+            <a href="/safety-notice" class="active">
+                Safety Notice
+            </a>
+
+            <a href="/logout">
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Page Header -->
+
+    <section class="notice-header">
+
+        <h1>Safety Notices</h1>
+
+        <p>
+            Stay informed about important safety updates
+            and local travel conditions.
+        </p>
+
+    </section>
+
+
+    <!-- Notices -->
+
+    <main class="notice-container">
+
+        {% if notices %}
+
+            {% for notice in notices %}
+
+            <div class="notice-card">
+
+                <div class="notice-icon">
+                    {{ notice.icon or '⚠️' }}
+                </div>
+
+                <div class="notice-content">
+
+                    <h2>{{ notice.title }}</h2>
+
+                    <p>
+                        {{ notice.description }}
+                    </p>
+
+                    <span class="notice-date">
+                        {% if notice.created_at %}
+                            {{ notice.created_at.strftime('%d %b %Y') }}
+                        {% else %}
+                            Safety Update
+                        {% endif %}
+                    </span>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="no-notices-card">
+                <h2>No Safety Notices</h2>
+                <p>
+                    There are currently no active safety notices.
+                    Please check again later for updates.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</body>
+
+</html>

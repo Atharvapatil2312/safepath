@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Login OTP | SafePath</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='otp.css') }}">
+</head>
+
+<body>
+
+    <div class="otp-container">
+
+        <div class="otp-card">
+
+            <div class="otp-logo">🛡️</div>
+
+            <h1 class="otp-brand">SafePath</h1>
+
+            <p class="otp-tagline">
+                Making Every Journey Safer
+            </p>
+
+            <h2>Verify Your Login</h2>
+
+            <p class="otp-description">
+                Enter the 6-digit OTP sent to
+                <span class="otp-email">{{ email }}</span>
+                to complete your login.
+            </p>
+
+            {% if error %}
+                <div class="otp-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            {% if message %}
+                <div class="otp-success">
+                    {{ message }}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="/login-otp">
+
+                <input
+                    type="text"
+                    id="otp"
+                    name="otp"
+                    class="otp-input"
+                    placeholder="000000"
+                    maxlength="6"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    autofocus
+                    required
+                >
+
+                <button type="submit" class="otp-button">
+                    Verify &amp; Login
+                </button>
+
+            </form>
+
+            <div class="otp-actions">
+                <form method="POST" action="/resend-login-otp" id="resend-form">
+                    <button
+                        type="submit"
+                        id="resend-button"
+                        class="otp-link-button"
+                        data-cooldown="{{ resend_cooldown | default(0) }}"
+                    >
+                        Resend OTP
+                    </button>
+                </form>
+
+                <a href="/login" class="otp-back-link">
+                    Back to Login
+                </a>
+            </div>
+
+            <p class="otp-note">
+                This OTP is valid for 5 minutes.
+            </p>
+
+        </div>
+
+    </div>
+
+    <script>
+        (function () {
+            const otpInput = document.getElementById("otp");
+            if (otpInput) {
+                otpInput.addEventListener("input", function () {
+                    this.value = this.value.replace(/\D/g, "").slice(0, 6);
+                });
+            }
+
+            const resendButton = document.getElementById("resend-button");
+            if (resendButton) {
+                let remaining = parseInt(resendButton.dataset.cooldown || "0", 10);
+                if (remaining > 0) {
+                    const updateLabel = function () {
+                        if (remaining > 0) {
+                            resendButton.disabled = true;
+                            resendButton.textContent = "Resend OTP (" + remaining + "s)";
+                            remaining -= 1;
+                            setTimeout(updateLabel, 1000);
+                        } else {
+                            resendButton.disabled = false;
+                            resendButton.textContent = "Resend OTP";
+                        }
+                    };
+                    updateLabel();
+                }
+            }
+        })();
+    </script>
+
+</body>
+</html>
