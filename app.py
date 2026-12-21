@@ -3,6 +3,7 @@ from pymongo import MongoClient, DESCENDING
 from pymongo.errors import OperationFailure, PyMongoError
 from bson.objectid import ObjectId
 from werkzeug.security import generate_password_hash, check_password_hash
+import certifi
 
 
 import os
