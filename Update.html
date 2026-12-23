@@ -1,1 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SafePath | Making Every Journey Safer</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+
+    <!-- =====================================================
+     NAVBAR (GUEST)
+====================================================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+
+            <span class="logo-icon">
+                🛡️
+            </span>
+
+            <span>
+                SafePath
+            </span>
+
+        </div>
+
+
+        <nav>
+
+            <a href="/" class="active">
+                Home
+            </a>
+
+            <a href="/login" data-login-required="true" data-feature="Safety Map">
+                Safety Map
+            </a>
+
+            <a href="/login" data-login-required="true" data-feature="Safe Route">
+                Safe Route
+            </a>
+
+            <a href="/login" data-login-required="true" data-feature="Report Incident">
+                Report
+            </a>
+
+            <a href="/login" data-login-required="true" data-feature="Safety Notices">
+                Notices
+            </a>
+
+        </nav>
+
+
+        <div class="nav-buttons">
+
+            <a href="/login" class="login-nav-btn">
+                Login
+            </a>
+
+            <a href="/signup" class="signup-nav-btn">
+                Sign Up
+            </a>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+     HOME HERO
+====================================================== -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+
+            <!-- HERO LABEL -->
+
+            <div class="hero-label-home">
+
+                <span class="hero-location-icon">
+                    📍
+                </span>
+
+                <span class="hero-label-line"></span>
+
+                <span>
+                    COMMUNITY SAFETY PLATFORM
+                </span>
+
+            </div>
+
+
+            <!-- HERO TITLE -->
+
+            <h1>
+                Making Every Journey Safer
+            </h1>
+
+
+            <!-- HERO DESCRIPTION -->
+
+            <p>
+                Stay informed about local safety hazards,
+                report incidents, and find safer routes
+                with SafePath. Login to unlock all features.
+            </p>
+
+
+            <!-- HERO BUTTONS -->
+
+            <div class="hero-buttons">
+
+                <a href="/login" class="primary-btn hero-primary-btn" data-login-required="true"
+                    data-feature="Safety Map">
+
+                    <span class="hero-btn-icon">
+                        🗺️
+                    </span>
+
+                    Explore Safety Map
+
+                </a>
+
+
+                <a href="/login" class="secondary-btn hero-secondary-btn" data-login-required="true"
+                    data-feature="Safe Route">
+
+                    <span class="hero-btn-icon">
+                        🛣️
+                    </span>
+
+                    Find Safe Route
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+         HERO IMAGE
+    ================================================== -->
+
+        <div class="hero-visual">
+
+            <img src="{{ url_for('static', filename='safepath-hero-map.png') }}" alt="SafePath safer route map"
+                class="hero-map-image">
+
+        </div>
+
+    </section>
+
+
+
+
+
+
+
+    <!-- =====================================================
+     FEATURES SECTION
+====================================================== -->
+
+    <section class="features-section">
+
+        <div class="section-heading">
+
+            <div class="section-label">
+                SAFEPATH FEATURES
+            </div>
+
+            <h2>
+                Stay Safe. Stay Informed.
+            </h2>
+
+            <p>
+                Be aware of local hazards, report safety problems,
+                and plan safer journeys with SafePath.
+            </p>
+
+        </div>
+
+
+
+        <div class="feature-grid">
+
+
+            <!-- SAFETY MAP -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon map-feature-icon">
+                    🗺️
+                </div>
+
+                <h3>
+                    Safety Map
+                </h3>
+
+                <p>
+                    View reported safety hazards and incidents
+                    around your area.
+                </p>
+
+                <a href="/login" data-login-required="true" data-feature="Safety Map">
+                    🔒 Login to View Map →
+                </a>
+
+            </div>
+
+
+
+            <!-- SAFE ROUTE -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon route-feature-icon">
+                    🛣️
+                </div>
+
+                <h3>
+                    Safe Route
+                </h3>
+
+                <p>
+                    Select your starting point and destination
+                    to find a safer route.
+                </p>
+
+                <a href="/login" data-login-required="true" data-feature="Safe Route">
+                    🔒 Login to Find Route →
+                </a>
+
+            </div>
+
+
+
+            <!-- REPORT INCIDENT -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon report-feature-icon">
+                    🚨
+                </div>
+
+                <h3>
+                    Report Incident
+                </h3>
+
+                <p>
+                    Report road hazards and other safety problems
+                    in your community.
+                </p>
+
+                <a href="/login" data-login-required="true" data-feature="Report Incident">
+                    🔒 Login to Report →
+                </a>
+
+            </div>
+
+
+
+            <!-- SAFETY NOTICES -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon notice-feature-icon">
+                    📢
+                </div>
+
+                <h3>
+                    Safety Notices
+                </h3>
+
+                <p>
+                    Stay updated with important community safety
+                    announcements.
+                </p>
+
+                <a href="/login" data-login-required="true" data-feature="Safety Notices">
+                    🔒 Login to View Notices →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================================
+     FOOTER
+====================================================== -->
+
+    <footer>
+
+        <div class="footer-content">
+
+
+            <!-- FOOTER BRAND -->
+
+            <div>
+
+                <div class="footer-logo">
+                    🛡️ SafePath
+                </div>
+
+                <p>
+                    Making Every Journey Safer
+                </p>
+
+            </div>
+
+
+            <!-- FOOTER LINKS -->
+
+            <div class="footer-links">
+
+                <a href="/">
+                    Home
+                </a>
+
+                <a href="/login" data-login-required="true" data-feature="Safety Map">
+                    Safety Map
+                </a>
+
+                <a href="/login" data-login-required="true" data-feature="Safe Route">
+                    Safe Route
+                </a>
+
+                <a href="/login" data-login-required="true" data-feature="Report Incident">
+                    Report Incident
+                </a>
+
+                <a href="/login" data-login-required="true" data-feature="Safety Notices">
+                    Safety Notices
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="copyright">
+
+            © 2026 SafePath. Community Safety Platform.
+
+        </div>
+
+    </footer>
+
+
+
+    <!-- =====================================================
+     LOGIN REQUIRED MODAL
+====================================================== -->
+
+    <div id="login-required-modal" class="login-modal-overlay" aria-hidden="true">
+
+        <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+
+            <button type="button" id="login-modal-close" class="login-modal-close" aria-label="Close">
+                ×
+            </button>
+
+            <div class="login-modal-icon">
+                🔒
+            </div>
+
+            <h3 id="login-modal-title">
+                Login Required
+            </h3>
+
+            <p id="login-modal-message">
+                Please log in to use this SafePath feature.
+            </p>
+
+            <div class="login-modal-actions">
+
+                <a href="/login" class="primary-btn">
+                    Login
+                </a>
+
+                <a href="/signup" class="secondary-btn">
+                    Sign Up
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+     GUEST FEATURE LOCK SCRIPT
+====================================================== -->
+
+    <script>
+        (function () {
+            const modal = document.getElementById("login-required-modal");
+            const modalMessage = document.getElementById("login-modal-message");
+            const closeButton = document.getElementById("login-modal-close");
+
+            function openLoginModal(featureName) {
+                if (featureName) {
+                    modalMessage.textContent =
+                        "Please log in to access " + featureName + ".";
+                } else {
+                    modalMessage.textContent =
+                        "Please log in to use this SafePath feature.";
+                }
+                modal.classList.add("open");
+                modal.setAttribute("aria-hidden", "false");
+            }
+
+            function closeLoginModal() {
+                modal.classList.remove("open");
+                modal.setAttribute("aria-hidden", "true");
+            }
+
+            document
+                .querySelectorAll("[data-login-required='true']")
+                .forEach(function (element) {
+                    element.addEventListener("click", function (event) {
+                        event.preventDefault();
+                        openLoginModal(element.getAttribute("data-feature"));
+                    });
+                });
+
+            closeButton.addEventListener("click", closeLoginModal);
+
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) {
+                    closeLoginModal();
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && modal.classList.contains("open")) {
+                    closeLoginModal();
+                }
+            });
+        })();
+    </script>
+
+</body>
+
+</html>
