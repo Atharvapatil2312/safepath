@@ -3,7 +3,6 @@ from pymongo import MongoClient, DESCENDING
 from pymongo.errors import OperationFailure, PyMongoError
 from bson.objectid import ObjectId
 from werkzeug.security import generate_password_hash, check_password_hash
-import certifi
 
 
 import os
@@ -73,7 +72,7 @@ app.secret_key = (
 
 MONGO_URI = os.getenv(
     "MONGO_URI",
-    "mongodb+srv://23atharvapatil_db_user:eB0uFPLaZkBBPkh9@cluster0.pqe5jjq.mongodb.net/"
+    "mongodb://127.0.0.1:27017/"
 )
 MONGO_DB_NAME = os.getenv(
     "MONGO_DB_NAME",
@@ -918,7 +917,7 @@ def home():
 
     if "user" not in session:
 
-        return redirect("/login")
+        return render_template("index_guest.html")
 
     return render_template(
         "index.html",
